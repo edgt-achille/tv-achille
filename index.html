@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TV ACHILLE</title>
+<meta name="theme-color" content="#0b2545">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TV ACHILLE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* VOICE: a professional network feed, calm and credible, in an exercise world
+   IDEA: a LinkedIn-style news feed carried by the TV ACHILLE brand
+   PICTURE: the feed itself, cards with avatars, images and reactions
+   COLOUR and TYPE: navy #0b2545 bar, white cards on #eef1f5, accent #0a66c2; Inter
+   LAYOUT: one column on phones, feed plus side panel above 900px */
+:root{--bg:#eef1f5;--card:#fff;--ink:#16202c;--mute:#5d6b7a;--line:#dde3ea;--brand:#0b2545;--acc:#0a66c2;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#1a222c;--ink:#e8edf2;--mute:#9aa8b6;--line:#2a3542;--acc:#5aa2f0}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header .logo{width:34px;height:34px;border-radius:8px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:13px}
+header h1{font-size:18px;margin:0;font-weight:700;flex:1}
+header .role{font-size:12px;background:rgba(255,255,255,.15);padding:4px 8px;border-radius:99px}
+main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 40px);display:grid;gap:14px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}aside{position:sticky;top:70px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px}
+.feed{display:grid;gap:12px}
+.post .hd{display:flex;gap:10px;padding:12px 14px 6px;align-items:center}
+.av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.who b{display:block;font-size:15px;line-height:1.25}
+.who span{font-size:13px;color:var(--mute)}
+.body{padding:4px 14px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.post img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000}
+.stats{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.acts{display:grid;grid-template-columns:1fr 1fr}
+.acts button{min-height:46px;border:0;background:none;color:var(--mute);font:600 15px/1 inherit;cursor:pointer;border-radius:0 0 12px 12px}
+.acts button.on{color:var(--acc)}.acts button.on.dn{color:var(--bad)}
+.acts button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pin{font-size:12px;color:var(--acc);padding:8px 14px 0}
+.ex{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 10px;font-size:12px}
+.tag{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+.btn{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:600 15px/1 inherit;cursor:pointer}
+.btn.ghost{background:none;color:var(--acc)}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px}
+.box{padding:14px;display:grid;gap:10px}
+.box h2{font-size:16px;margin:0}
+summary{cursor:pointer;min-height:32px}
+details[open]>summary{margin-bottom:6px}
+details.box{display:block}details.box>*+*{margin-top:10px}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{font:16px/1.4 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 160px}
+.msg{font-size:14px;color:var(--mute)}
+.err{color:var(--bad)}
+.hint{font-size:13px;color:var(--mute)}
+.new{position:sticky;top:64px;z-index:4;justify-self:center;display:none}
+footer{text-align:center;font-size:12px;color:var(--mute);padding:8px 16px 24px}
+#install{display:none}
+</style>
+</head>
+<body>
+<header><img class="logo" src="logo.png" alt="ACHILLE 140-1"><h1>TV ACHILLE</h1><span class="role" id="role" hidden></span></header>
+<main>
+  <section style="display:grid;gap:12px;align-content:start">
+    <details class="card box" id="composer" hidden>
+      <summary><h2 style="display:inline">Publier</h2></summary>
+      <div class="row">
+        <label>Publier en tant que<select id="persona"></select></label>
+        <label>Date et heure affichées (Paris)<input type="datetime-local" id="when"></label>
+      </div>
+      <label>Texte<textarea id="text" maxlength="3000" placeholder="Texte de la publication"></textarea></label>
+      <label>Image (facultative)<input type="file" id="file" accept="image/*"></label>
+      <label>Réactions préparées (inject MEL-MIL)<select id="preset"><option value="">Aucune</option></select></label>
+      <div class="row">
+        <label>Qui réagit<input id="slabel" placeholder="Habitants de TOKMAK"></label>
+        <label>J'aime<input id="slikes" type="number" min="0" value="0" inputmode="numeric"></label>
+        <label>Je n'aime pas<input id="sdis" type="number" min="0" value="0" inputmode="numeric"></label>
+        <label>Commentaires<input id="scom" type="number" min="0" value="0" inputmode="numeric"></label>
+        <label>Partages<input id="sshare" type="number" min="0" value="0" inputmode="numeric"></label>
+      </div>
+      <div class="row"><span class="msg" id="cmsg"></span><button class="btn" id="send" style="flex:0 0 auto">Publier</button></div>
+      <p class="hint">Une heure future programme la publication : elle n'apparaît aux joueurs qu'à cette heure.</p>
+    </details>
+    <button class="btn new" id="newbtn">Nouvelles publications</button>
+    <div class="feed" id="feed"><p class="msg" id="status">Chargement du fil…</p></div>
+  </section>
+  <aside class="card box">
+    <h2>Fil d'actualité de la zone</h2>
+    <p class="hint">Presse et acteurs publics de la région publient ici. Réagissez avec « J'aime » ou « Je n'aime pas ».</p>
+    <button class="btn ghost" id="install">Ajouter à l'écran d'accueil</button>
+    <p class="hint" id="ioshint" hidden>Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».</p>
+    <div id="codebox" hidden>
+      <label>Code de publication<input id="code" autocomplete="off" autocapitalize="off"></label>
+      <button class="btn" id="claim" style="margin-top:8px">Valider</button>
+      <p class="msg" id="codemsg"></p>
+    </div>
+  </aside>
+</main>
+<footer>Document fictif · Exercice ACHILLE · École de Guerre – Terre · Exercice – propriété intellectuelle EDGT</footer>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+const sb = supabase.createClient(window.TVA.url, window.TVA.key);
+let presets = {};
+let me = null, role = null, personas = {}, posts = [], scores = {}, mine = {}, authors = {}, newest = null;
+
+// Installation sur l'écran d'accueil
+let deferred = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').style.display = 'block'; });
+$('install').onclick = async () => { if (!deferred) return; deferred.prompt(); deferred = null; $('install').style.display = 'none'; };
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+if (ios) $('ioshint').hidden = false;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+function parisLocalNow() {
+  const p = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date());
+  return p.replace(' ', 'T');
+}
+function parisToISO(v) { // "2026-12-09T09:20" heure de Paris -> ISO UTC
+  const [d, t] = v.split('T'); const [Y, M, D] = d.split('-').map(Number); const [h, m] = t.split(':').map(Number);
+  let guess = Date.UTC(Y, M - 1, D, h, m);
+  for (let i = 0; i < 2; i++) {
+    const shown = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(guess)).replace(' ', 'T');
+    const [sd, st] = shown.split('T'); const [y2, m2, d2] = sd.split('-').map(Number); const [h2, mi2] = st.split(':').map(Number);
+    guess -= Date.UTC(y2, m2 - 1, d2, h2, mi2) - Date.UTC(Y, M - 1, D, h, m);
+  }
+  return new Date(guess).toISOString();
+}
+
+async function compress(file) {
+  const img = await createImageBitmap(file);
+  const s = Math.min(1, 1080 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.72));
+}
+
+function render() {
+  const f = $('feed'); f.textContent = '';
+  const list = posts.slice().sort((a, b) => (b.pinned - a.pinned) || (new Date(b.shown_at) - new Date(a.shown_at)));
+  if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
+  for (const p of list) {
+    const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
+    const c = el('article', 'card post');
+    if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
+    const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555';
+    const who = el('div', 'who'); who.append(el('b', '', pe.name), el('span', '', [pe.handle, fmt.format(new Date(p.shown_at))].filter(Boolean).join(' · ')));
+    hd.append(av, who); c.append(hd);
+    if (role) {
+      const ex = el('div', 'ex');
+      if (new Date(p.shown_at) > new Date()) ex.append(el('span', 'tag', 'Programmée'));
+      if (p.hidden) ex.append(el('span', 'tag', 'Masquée'));
+      if (role === 'EXCON') {
+        if (authors[p.id]) ex.append(el('span', 'tag', 'Publiée par ' + authors[p.id]));
+        const hb = el('button', 'btn ghost sm', p.hidden ? 'Rétablir' : 'Masquer'); hb.onclick = () => excon(p.id, {hidden: !p.hidden});
+        const pb = el('button', 'btn ghost sm', p.pinned ? 'Désépingler' : 'Épingler'); pb.onclick = () => excon(p.id, {pinned: !p.pinned});
+        ex.append(hb, pb);
+      }
+      if (ex.childNodes.length) c.append(ex);
+    }
+    c.append(el('div', 'body', p.body));
+    if (p.image_path) { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = sb.storage.from('images').getPublicUrl(p.image_path).data.publicUrl; c.append(im); }
+    const s = scores[p.id] || {likes:0, dislikes:0};
+    const L = s.likes + (p.sim_likes || 0), D = s.dislikes + (p.sim_dislikes || 0);
+    const st = el('div', 'stats');
+    const left = p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + k(L - 1) + ' autres' : '👍 ' + k(L);
+    const right = [D ? '👎 ' + k(D) : '', p.sim_comments ? k(p.sim_comments) + ' commentaires' : '', p.sim_shares ? k(p.sim_shares) + ' partages' : ''].filter(Boolean).join(' · ');
+    st.append(el('span', '', left), el('span', '', right)); c.append(st);
+    if (role === 'EXCON') { const eb = el('button', 'btn ghost sm', 'Modifier les réactions préparées'); eb.style.margin = '8px 14px 0'; eb.onclick = () => editSim(p, c, eb); c.insertBefore(eb, st); }
+    const acts = el('div', 'acts');
+    const up = el('button', mine[p.id] === 1 ? 'on' : '', "👍 J'aime"); up.onclick = () => react(p.id, 1);
+    const dn = el('button', mine[p.id] === -1 ? 'on dn' : '', "👎 Je n'aime pas"); dn.onclick = () => react(p.id, -1);
+    acts.append(up, dn); c.append(acts);
+    f.append(c);
+  }
+}
+
+async function loadAll() {
+  const [ps, sc, my] = await Promise.all([
+    sb.from('posts').select('*').order('shown_at', {ascending:false}).limit(300),
+    sb.from('post_scores').select('*'),
+    sb.from('reactions').select('post_id,value').eq('uid', me)
+  ]);
+  if (ps.error) throw ps.error;
+  posts = ps.data; scores = {}; (sc.data || []).forEach(r => scores[r.post_id] = r); mine = {}; (my.data || []).forEach(r => mine[r.post_id] = r.value);
+  newest = posts.reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null);
+  if (role === 'EXCON') { const a = await sb.from('post_authors').select('post_id,role'); authors = {}; (a.data || []).forEach(r => authors[r.post_id] = r.role); }
+  render();
+}
+async function refreshScores() { const sc = await sb.from('post_scores').select('*'); if (!sc.error) { scores = {}; sc.data.forEach(r => scores[r.post_id] = r); render(); } }
+
+async function react(id, v) {
+  const prev = mine[id]; const next = prev === v ? 0 : v;
+  const s = scores[id] || (scores[id] = {post_id:id, likes:0, dislikes:0});
+  if (prev === 1) s.likes--; if (prev === -1) s.dislikes--; if (next === 1) s.likes++; if (next === -1) s.dislikes++;
+  mine[id] = next || undefined; render();
+  const r = next ? await sb.from('reactions').upsert({post_id:id, uid:me, value:next}) : await sb.from('reactions').delete().eq('post_id', id).eq('uid', me);
+  if (r.error) { mine[id] = prev; refreshScores(); }
+}
+function k(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + ' k' : String(n); }
+function editSim(p, card, btn) {
+  const box = el('div', 'box'); const row = el('div', 'row');
+  const f = [['sim_label', 'Qui réagit', 'text'], ['sim_likes', "J'aime", 'number'], ['sim_dislikes', "Je n'aime pas", 'number'], ['sim_comments', 'Commentaires', 'number'], ['sim_shares', 'Partages', 'number']]
+    .map(([key, lab, type]) => { const l = el('label', '', lab); const i = el('input'); i.type = type; i.value = p[key] ?? ''; l.append(i); row.append(l); return [key, i]; });
+  const ok = el('button', 'btn sm', 'Enregistrer');
+  ok.onclick = () => { const patch = {}; f.forEach(([key, i]) => patch[key] = i.type === 'number' ? Math.max(0, parseInt(i.value || '0', 10)) : (i.value.trim() || null)); excon(p.id, patch); };
+  box.append(row, ok); btn.replaceWith(box);
+}
+async function excon(id, patch) { const r = await sb.from('posts').update(patch).eq('id', id); if (!r.error) loadAll(); }
+
+async function setupRole() {
+  const r = await sb.rpc('my_role'); role = r.data || null;
+  $('role').hidden = !role; $('role').textContent = role || '';
+  $('composer').hidden = !role;
+  $('codebox').hidden = !!role || location.hash !== '#publier';
+  if (!role) return;
+  const pr = await sb.from('personas').select('*').order('sort'); personas = {}; (pr.data || []).forEach(p => personas[p.id] = p);
+  const sel = $('persona'); sel.textContent = '';
+  const grp = {}; Object.values(personas).filter(p => role === 'EXCON' || p.roles.includes(role)).forEach(p => { const k = p.kind || 'Autres'; if (!grp[k]) { grp[k] = document.createElement('optgroup'); grp[k].label = k; sel.append(grp[k]); } const o = el('option', '', p.name); o.value = p.id; grp[k].append(o); });
+  $('when').value = parisLocalNow();
+  const ps = await sb.from('presets').select('*').order('day'); presets = {}; const ps2 = $('preset'); ps2.length = 1;
+  (ps.data || []).forEach(x => { presets[x.id] = x; const o = el('option', '', [x.day, x.mel_mil, x.title].filter(Boolean).join(' · ')); o.value = x.id; ps2.append(o); });
+}
+$('preset').onchange = () => { const x = presets[$('preset').value] || {};
+  $('slabel').value = x.sim_label || ''; $('slikes').value = x.sim_likes || 0; $('sdis').value = x.sim_dislikes || 0; $('scom').value = x.sim_comments || 0; $('sshare').value = x.sim_shares || 0; };
+
+$('claim').onclick = async () => {
+  const r = await sb.rpc('claim_role', {p_code: $('code').value.trim()});
+  if (r.error || !r.data) { $('codemsg').textContent = 'Code non reconnu.'; $('codemsg').className = 'msg err'; return; }
+  history.replaceState(null, '', location.pathname); await setupRole(); await loadAll();
+};
+addEventListener('hashchange', () => { if (!role) $('codebox').hidden = location.hash !== '#publier'; });
+
+$('send').onclick = async () => {
+  const body = $('text').value.trim(); if (!body) { $('cmsg').textContent = 'Le texte est vide.'; return; }
+  $('send').disabled = true; $('cmsg').textContent = 'Publication…'; $('cmsg').className = 'msg';
+  try {
+    let image_path = null; const file = $('file').files[0];
+    if (file) { const blob = await compress(file); image_path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+      const up = await sb.storage.from('images').upload(image_path, blob, {contentType:'image/jpeg'}); if (up.error) throw up.error; }
+    const n = id => Math.max(0, parseInt($(id).value || '0', 10));
+    const ins = await sb.from('posts').insert({persona_id: $('persona').value, body, image_path, shown_at: parisToISO($('when').value || parisLocalNow()),
+      sim_label: $('slabel').value.trim() || null, sim_likes: n('slikes'), sim_dislikes: n('sdis'), sim_comments: n('scom'), sim_shares: n('sshare')}).select('id').single();
+    if (ins.error) throw ins.error;
+    const pre = presets[$('preset').value]; if (pre) await sb.from('post_meta').insert({post_id: ins.data.id, mel_mil: pre.mel_mil});
+    $('preset').value = ''; $('preset').onchange();
+    $('text').value = ''; $('file').value = ''; $('when').value = parisLocalNow(); $('cmsg').textContent = 'Publié.';
+    await loadAll();
+  } catch (e) { $('cmsg').textContent = 'Échec : ' + (e.message || e); $('cmsg').className = 'msg err'; }
+  $('send').disabled = false;
+};
+
+// Nouvelles publications : temps réel, plus une vérification par minute pour les posts programmés
+let pending = false;
+function showNew() { pending = true; $('newbtn').style.display = 'block'; }
+$('newbtn').onclick = () => { pending = false; $('newbtn').style.display = 'none'; scrollTo({top:0}); loadAll(); };
+async function checkScheduled() {
+  const q = sb.from('posts').select('id').lte('shown_at', new Date().toISOString()).limit(1);
+  const r = newest ? await q.gt('shown_at', newest) : await q;
+  if (r.data && r.data.length) showNew();
+}
+
+(async () => {
+  try {
+    let { data } = await sb.auth.getSession();
+    if (!data.session) { const a = await sb.auth.signInAnonymously(); if (a.error) throw a.error; data = {session: a.data.session}; }
+    me = data.session.user.id;
+    const pr = await sb.from('personas').select('*').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
+    await setupRole(); await loadAll();
+    let t = null;
+    sb.channel('feed')
+      .on('postgres_changes', {event:'*', schema:'public', table:'posts'}, () => role ? loadAll() : showNew())
+      .on('postgres_changes', {event:'*', schema:'public', table:'reactions'}, () => { clearTimeout(t); t = setTimeout(refreshScores, 1500); })
+      .subscribe();
+    setInterval(checkScheduled, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkScheduled(); });
+  } catch (e) {
+    $('status').textContent = 'Le fil ne répond pas. Réessayez dans un instant.'; $('status').className = 'msg err'; console.error(e);
+  }
+})();
+}
+</script>
+</body>
+</html>
