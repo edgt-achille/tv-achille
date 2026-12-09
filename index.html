@@ -6,8 +6,8 @@
 <title>TV ACHILLE</title>
 <meta name="theme-color" content="#0b2545">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="icon-180.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TV ACHILLE">
@@ -124,7 +124,7 @@ body.screen header{position:static}
 </style>
 </head>
 <body>
-<header><button class="home" id="home" aria-label="Retour au fil"><img class="logo" src="logo.png" alt=""><h1>TV ACHILLE</h1></button><span class="role" id="role" hidden></span></header>
+<header><button class="home" id="home" aria-label="Retour au fil"><img class="logo" src="logo.png?v=3" alt=""><h1>TV ACHILLE</h1></button><span class="role" id="role" hidden></span></header>
 <main>
   <section style="display:grid;gap:12px;align-content:start">
     <details class="card box" id="composer" hidden>
@@ -169,7 +169,7 @@ body.screen header{position:static}
 <footer><span class="ipl">Exercice – propriété intellectuelle EDGT</span></footer>
 <div id="veil" hidden>
   <div class="card">
-    <img src="icon-192.png" alt="">
+    <img src="icon-192.png?v=3" alt="">
     <h2>Installez TV ACHILLE</h2>
     <p class="hint" style="font-size:15px">Gardez le fil d'actualité sur votre écran d'accueil, comme une application.</p>
     <button class="btn" id="vinstall" hidden>Installer</button>
@@ -271,7 +271,8 @@ function card(p) {
       if (authors[p.id]) ex.append(el('span', 'tag', 'Publiée par ' + (authors[p.id] === 'EXCON' ? 'EXCON' : authors[p.id])));
       const hb = el('button', 'btn ghost sm', p.hidden ? 'Rétablir' : 'Masquer'); hb.onclick = () => excon(p.id, {hidden: !p.hidden});
       const pb = el('button', 'btn ghost sm', p.pinned ? 'Désépingler' : 'Épingler'); pb.onclick = () => excon(p.id, {pinned: !p.pinned});
-      ex.append(hb, pb);
+      const mb = el('button', 'btn ghost sm', 'Modifier'); mb.onclick = () => editPost(p, c);
+      ex.append(mb, hb, pb);
     }
     if (ex.childNodes.length) c.append(ex);
   }
@@ -478,6 +479,53 @@ function editSim(p, btn) {
   const ok = el('button', 'btn sm', 'Enregistrer');
   ok.onclick = () => { const patch = {}; f.forEach(([key, i]) => patch[key] = i.type === 'number' ? Math.max(0, parseInt(i.value || '0', 10)) : (i.value.trim() || null)); const cs = parseComs(ta.value); patch.sim_comment_list = cs.length ? cs : null; excon(p.id, patch); };
   box.append(row, cl, ok); btn.replaceWith(box);
+}
+const toParisLocal = iso => new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(iso)).replace(' ', 'T');
+async function uploadMedia(file) {
+  const kind = mediaKind(file); let blob = file, ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, ''), type = file.type;
+  if (kind === 'image') { blob = await compress(file); ext = 'jpg'; type = 'image/jpeg'; }
+  else if (file.size > MAXMEDIA) throw new Error('fichier trop lourd (15 Mo au plus).');
+  const path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+  const up = await sb.storage.from('images').upload(path, blob, {contentType: type}); if (up.error) throw up.error;
+  return {image_path: path, media_kind: kind};
+}
+// EXCON : modifier n'importe quelle publication (compte, heure, texte, photo, vidéo ou son)
+function editPost(p, c) {
+  const box = el('div', 'card box'); box.append(el('h2', '', 'Modifier la publication'));
+  const row = el('div', 'row');
+  const lp = el('label', '', 'Compte'); const ps = $('persona').cloneNode(true); ps.removeAttribute('id'); ps.value = p.persona_id; lp.append(ps);
+  const lw = el('label', '', 'Date et heure affichées (Paris)'); const wi = el('input'); wi.type = 'datetime-local'; wi.value = toParisLocal(p.shown_at); lw.append(wi);
+  row.append(lp, lw);
+  const lt = el('label', '', 'Texte'); const ta = el('textarea'); ta.maxLength = 3000; ta.value = p.body; lt.append(ta);
+  const lf = el('label', '', p.image_path ? 'Remplacer le média (photo, vidéo ou son)' : 'Ajouter un média (photo, vidéo ou son)'); const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*,video/*,audio/*'; lf.append(fi);
+  const lpod = el('label', '', 'Titre du podcast'); const pt = el('input'); pt.value = p.media_title || ''; lpod.append(pt); lpod.hidden = p.media_kind !== 'audio';
+  fi.onchange = () => { const f = fi.files[0]; lpod.hidden = !(f ? mediaKind(f) === 'audio' : p.media_kind === 'audio'); };
+  const rm = el('label', ''); rm.style.display = 'flex'; rm.style.gap = '8px'; rm.style.alignItems = 'center'; const cb = el('input'); cb.type = 'checkbox'; cb.style.width = 'auto'; rm.append(cb, document.createTextNode('Retirer le média actuel')); rm.hidden = !p.image_path;
+  const msg = el('span', 'msg'); const bar = el('div', 'row');
+  const ok = el('button', 'btn sm', 'Enregistrer'); const ko = el('button', 'btn ghost sm', 'Annuler'); const del = el('button', 'btn ghost sm', 'Supprimer'); del.style.color = 'var(--bad)'; del.style.borderColor = 'var(--bad)';
+  ok.style.flex = ko.style.flex = del.style.flex = '0 0 auto'; bar.append(msg, ok, ko, del);
+  ko.onclick = () => render();
+  ok.onclick = async () => {
+    const body = ta.value.trim(); if (!body) { msg.textContent = 'Le texte est vide.'; return; }
+    ok.disabled = true; msg.textContent = 'Enregistrement…'; msg.className = 'msg';
+    try {
+      const patch = {persona_id: ps.value, body, shown_at: parisToISO(wi.value || toParisLocal(p.shown_at))};
+      const f = fi.files[0];
+      if (f) Object.assign(patch, await uploadMedia(f));
+      else if (cb.checked) Object.assign(patch, {image_path: null, media_kind: null, media_title: null});
+      const kind = patch.media_kind !== undefined ? patch.media_kind : p.media_kind;
+      if (kind === 'audio') patch.media_title = pt.value.trim() || null;
+      const r = await sb.from('posts').update(patch).eq('id', p.id); if (r.error) throw r.error;
+      await loadAll();
+    } catch (e) { msg.textContent = 'Échec : ' + (e.message || e); msg.className = 'msg err'; ok.disabled = false; }
+  };
+  let armed = false;
+  del.onclick = async () => {
+    if (!armed) { armed = true; del.textContent = 'Confirmer la suppression'; msg.textContent = 'Suppression définitive : touchez à nouveau pour confirmer.'; msg.className = 'msg err'; return; }
+    await sb.from('reactions').delete().eq('post_id', p.id); await sb.from('comments').delete().eq('post_id', p.id); await sb.from('post_meta').delete().eq('post_id', p.id);
+    const r = await sb.from('posts').delete().eq('id', p.id); if (r.error) { msg.textContent = 'Échec : ' + r.error.message; return; } loadAll();
+  };
+  box.append(row, lt, lf, lpod, rm, bar); c.replaceWith(box); ta.focus();
 }
 async function excon(id, patch) { const r = await sb.from('posts').update(patch).eq('id', id); if (!r.error) loadAll(); }
 
