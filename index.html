@@ -15,36 +15,50 @@
 <style>
 /* VOICE: a professional network feed, calm and credible, in an exercise world
    IDEA: a LinkedIn-style news feed carried by the TV ACHILLE brand
-   PICTURE: the feed itself, cards with avatars, images and reactions
+   PICTURE: the feed itself, cards with avatars, media and reactions
    COLOUR and TYPE: navy #0b2545 bar, white cards on #eef1f5, accent #0a66c2; Inter
    LAYOUT: one column on phones, feed plus side panel above 900px */
-:root{--bg:#eef1f5;--card:#fff;--ink:#16202c;--mute:#5d6b7a;--line:#dde3ea;--brand:#0b2545;--acc:#0a66c2;--bad:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#1a222c;--ink:#e8edf2;--mute:#9aa8b6;--line:#2a3542;--acc:#5aa2f0}}
+:root{--bg:#eef1f5;--card:#fff;--ink:#16202c;--mute:#5d6b7a;--line:#dde3ea;--brand:#0b2545;--acc:#0a66c2;--bad:#b3261e;--soft:#f3f5f8}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#1a222c;--ink:#e8edf2;--mute:#9aa8b6;--line:#2a3542;--acc:#5aa2f0;--soft:#222c38}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
-header .logo{width:34px;height:34px;border-radius:8px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:13px}
-header h1{font-size:18px;margin:0;font-weight:700;flex:1}
-header .role{font-size:12px;background:rgba(255,255,255,.15);padding:4px 8px;border-radius:99px}
+header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 16px 8px;display:flex;align-items:center;gap:10px}
+header .home{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
+header .logo{width:40px;height:40px;flex:none}
+header h1{font-size:18px;margin:0;font-weight:700}
+header .role{font-size:12px;background:rgba(255,255,255,.15);padding:4px 8px;border-radius:99px;white-space:nowrap}
 main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 40px);display:grid;gap:14px}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}aside{position:sticky;top:70px}}
+.ipl{font-size:8px;line-height:1.2;color:#8a8f98;text-align:right;padding:2px 14px 0;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px}
 .feed{display:grid;gap:12px}
 .post .hd{display:flex;gap:10px;padding:12px 14px 6px;align-items:center}
 .av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.post .av,.post .who b{cursor:pointer}
 .who b{display:block;font-size:15px;line-height:1.25}
 .who span{font-size:13px;color:var(--mute)}
 .body{padding:4px 14px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
-.post img{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000}
+.post img,.post video{display:block;width:100%;max-height:70vh;object-fit:contain;background:#000}
+.pod{margin:0 14px 10px;padding:12px;border-radius:10px;background:var(--brand);color:#fff;display:grid;gap:8px}
+.pod b{font-size:15px}.pod audio{width:100%}
 .stats{display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;padding:8px 14px;font-size:13px;color:var(--mute);border-bottom:1px solid var(--line)}
+.coms{display:grid;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.com{display:flex;gap:8px;align-items:flex-start}
+.com .av{width:30px;height:30px;font-size:11px;background:#8a96a3}
+.com div{background:var(--soft);border-radius:0 10px 10px 10px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere}
+.com div b{display:block;font-size:13px}
+.com small{display:block;font-size:11px;color:var(--mute)}
+.cform{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.cform select{flex:0 1 200px}.cform input{flex:1 1 180px}
+.more{background:none;border:0;color:var(--acc);font:600 13px/1 inherit;cursor:pointer;padding:4px 0;justify-self:start}
 .acts{display:grid;grid-template-columns:1fr 1fr}
 .acts button{min-height:46px;border:0;background:none;color:var(--mute);font:600 15px/1 inherit;cursor:pointer;border-radius:0 0 12px 12px}
 .acts button.on{color:var(--acc)}.acts button.on.dn{color:var(--bad)}
-.acts button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pin{font-size:12px;color:var(--acc);padding:8px 14px 0}
-.ex{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 10px;font-size:12px}
+.ex{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 10px;font-size:12px;align-items:center}
 .tag{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
 .btn{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--acc);background:var(--acc);color:#fff;font:600 15px/1 inherit;cursor:pointer}
 .btn.ghost{background:none;color:var(--acc)}
@@ -57,17 +71,60 @@ details.box{display:block}details.box>*+*{margin-top:10px}
 label{font-size:13px;color:var(--mute);display:grid;gap:4px}
 input,select,textarea{font:16px/1.4 inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%}
 textarea{min-height:110px;resize:vertical}
+textarea.small{min-height:80px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>*{flex:1 1 160px}
 .msg{font-size:14px;color:var(--mute)}
 .err{color:var(--bad)}
-.hint{font-size:13px;color:var(--mute)}
+.hint{font-size:13px;color:var(--mute);margin:0}
 .new{position:sticky;top:64px;z-index:4;justify-self:center;display:none}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1}
+.day{font-weight:700;font-size:14px;color:var(--mute);margin:6px 2px 0}
+.prof{padding:16px;display:grid;gap:10px;justify-items:start}
+.prof .av{width:72px;height:72px;font-size:22px}
+.prof h2{margin:0;font-size:20px}
+.simbox{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:10px}
 footer{text-align:center;font-size:12px;color:var(--mute);padding:8px 16px 24px}
-#install{display:none}
+a.lk{color:var(--acc);text-decoration:none;font-weight:600;cursor:pointer}
+.real{padding:6px 14px;font-size:12px;color:var(--mute);background:var(--soft);border-bottom:1px solid var(--line)}
+.real b{color:var(--ink)}
+.bil{width:100%;border-collapse:collapse;font-size:13px}
+.bil th,.bil td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.bil td.n,.bil th.n{text-align:right;white-space:nowrap}
+.bilwrap{overflow-x:auto}
+.filt{padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.filt h2{margin:0;font-size:18px}
+/* Mode écran (PC des PC et smartphones) */
+body.screen header .role,body.screen aside,body.screen #composer,body.screen #tabs,body.screen #newbtn,body.screen footer{display:none!important}
+body.screen main{max-width:none;display:block;padding:10px}
+body.screen header{position:static}
+.big{min-height:calc(100dvh - 110px);display:grid;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+.big .hd{padding:16px 20px 6px}.big .av{width:64px;height:64px;font-size:20px}
+.big .who b{font-size:clamp(18px,2.4vw,30px)}.big .who span{font-size:clamp(13px,1.4vw,18px)}
+.big .body{font-size:clamp(17px,2.2vw,30px);line-height:1.35;padding:6px 20px 12px}
+.big .media{display:grid;place-items:center;background:#000;min-height:0}
+.big .media img,.big .media video{width:100%;height:100%;max-height:calc(100dvh - 260px);object-fit:contain}
+.big .stats{font-size:clamp(13px,1.3vw,18px);border:0}
+@media(min-width:900px) and (orientation:landscape){
+ .big{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto 1fr auto}
+ .big .hd{grid-column:1;grid-row:1}.big .body{grid-column:1;grid-row:2;overflow:auto}.big .stats{grid-column:1;grid-row:3}
+ .big .media{grid-column:2;grid-row:1/4}.big .media img,.big .media video{max-height:calc(100dvh - 120px)}
+ .big.nomedia{grid-template-columns:1fr}
+}
+.newtag{display:inline-block;background:var(--bad);color:#fff;font-size:13px;font-weight:700;padding:2px 8px;border-radius:4px;margin-left:8px;vertical-align:middle}
+.sbar{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:8px 4px 0}
+.dots{display:flex;gap:5px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
+.sbar .ipl{padding:0}
+#veil{position:fixed;inset:0;z-index:20;background:rgba(5,12,24,.72);display:grid;place-items:end center;padding:16px}
+#veil .card{max-width:420px;width:100%;padding:20px;display:grid;gap:12px;justify-items:center;text-align:center;margin-bottom:env(safe-area-inset-bottom)}
+#veil img{width:96px;height:96px}
+#veil h2{margin:0;font-size:19px}
+#veil ol{text-align:left;margin:0;padding-left:20px;font-size:15px}
+#veil .btn{width:100%}
 </style>
 </head>
 <body>
-<header><img class="logo" src="logo.png" alt="ACHILLE 140-1"><h1>TV ACHILLE</h1><span class="role" id="role" hidden></span></header>
+<header><button class="home" id="home" aria-label="Retour au fil"><img class="logo" src="logo.png" alt=""><h1>TV ACHILLE</h1></button><span class="role" id="role" hidden></span></header>
 <main>
   <section style="display:grid;gap:12px;align-content:start">
     <details class="card box" id="composer" hidden>
@@ -77,26 +134,31 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:8px 16px 24px}
         <label>Date et heure affichées (Paris)<input type="datetime-local" id="when"></label>
       </div>
       <label>Texte<textarea id="text" maxlength="3000" placeholder="Texte de la publication"></textarea></label>
-      <label>Image (facultative)<input type="file" id="file" accept="image/*"></label>
-      <label>Réactions préparées (inject MEL-MIL)<select id="preset"><option value="">Aucune</option></select></label>
-      <div class="row">
-        <label>Qui réagit<input id="slabel" placeholder="Habitants de TOKMAK"></label>
-        <label>J'aime<input id="slikes" type="number" min="0" value="0" inputmode="numeric"></label>
-        <label>Je n'aime pas<input id="sdis" type="number" min="0" value="0" inputmode="numeric"></label>
-        <label>Commentaires<input id="scom" type="number" min="0" value="0" inputmode="numeric"></label>
-        <label>Partages<input id="sshare" type="number" min="0" value="0" inputmode="numeric"></label>
+      <label>Image, vidéo ou podcast (facultatif, vidéo et son : 15 Mo au plus)<input type="file" id="file" accept="image/*,video/*,audio/*"></label>
+      <label id="podl" hidden>Titre du podcast<input id="podtitle" maxlength="120" placeholder="Azov FM · Le journal du matin"></label>
+      <div class="simbox" id="simbox" hidden>
+        <label>Réactions préparées (inject MEL-MIL)<select id="preset"><option value="">Aucune</option></select></label>
+        <div class="row">
+          <label>Qui réagit<input id="slabel" placeholder="Habitants de TOKMAK"></label>
+          <label>J'aime<input id="slikes" type="number" min="0" value="0" inputmode="numeric"></label>
+          <label>Je n'aime pas<input id="sdis" type="number" min="0" value="0" inputmode="numeric"></label>
+          <label>Commentaires<input id="scom" type="number" min="0" value="0" inputmode="numeric"></label>
+          <label>Partages<input id="sshare" type="number" min="0" value="0" inputmode="numeric"></label>
+        </div>
+        <label>Commentaires affichés (un par ligne, « Nom : texte »)<textarea class="small" id="slist" placeholder="Olena P. : Enfin une information claire."></textarea></label>
       </div>
       <div class="row"><span class="msg" id="cmsg"></span><button class="btn" id="send" style="flex:0 0 auto">Publier</button></div>
       <p class="hint">Une heure future programme la publication : elle n'apparaît aux joueurs qu'à cette heure.</p>
     </details>
+    <div class="tabs" id="tabs" hidden><button class="btn sm" id="tfeed">Fil</button><button class="btn ghost sm" id="tnext">À venir</button><button class="btn ghost sm" id="tbil">Bilan</button></div>
     <button class="btn new" id="newbtn">Nouvelles publications</button>
     <div class="feed" id="feed"><p class="msg" id="status">Chargement du fil…</p></div>
   </section>
   <aside class="card box">
     <h2>Fil d'actualité de la zone</h2>
-    <p class="hint">Presse et acteurs publics de la région publient ici. Réagissez avec « J'aime » ou « Je n'aime pas ».</p>
-    <button class="btn ghost" id="install">Ajouter à l'écran d'accueil</button>
-    <p class="hint" id="ioshint" hidden>Sur iPhone : touchez Partager, puis « Sur l'écran d'accueil ».</p>
+    <p class="hint">Presse et acteurs publics de la région publient ici. Réagissez avec « J'aime » ou « Je n'aime pas ». Touchez un nom pour voir toutes ses publications.</p>
+    <button class="btn ghost" id="screenbtn">Mode écran</button>
+    <button class="btn ghost" id="install" hidden>Installer l'application</button>
     <div id="codebox" hidden>
       <label>Code de publication<input id="code" autocomplete="off" autocapitalize="off"></label>
       <button class="btn" id="claim" style="margin-top:8px">Valider</button>
@@ -104,7 +166,18 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:8px 16px 24px}
     </div>
   </aside>
 </main>
-<footer>Document fictif · Exercice ACHILLE · École de Guerre – Terre · Exercice – propriété intellectuelle EDGT</footer>
+<footer><span class="ipl">Exercice – propriété intellectuelle EDGT</span></footer>
+<div id="veil" hidden>
+  <div class="card">
+    <img src="icon-192.png" alt="">
+    <h2>Installez TV ACHILLE</h2>
+    <p class="hint" style="font-size:15px">Gardez le fil d'actualité sur votre écran d'accueil, comme une application.</p>
+    <button class="btn" id="vinstall" hidden>Installer</button>
+    <ol id="vios" hidden><li>Touchez <b>Partager</b> (carré avec une flèche), en bas de Safari.</li><li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li></ol>
+    <ol id="vother" hidden><li>Ouvrez le menu du navigateur (<b>⋮</b>).</li><li>Choisissez <b>Installer l'application</b> ou <b>Ajouter à l'écran d'accueil</b>.</li></ol>
+    <button class="btn ghost" id="vlater">Plus tard</button>
+  </div>
+</div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -112,16 +185,30 @@ footer{text-align:center;font-size:12px;color:var(--mute);padding:8px 16px 24px}
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const fmt = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
+const fmtDay = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', weekday:'long', day:'numeric', month:'long'});
 const sb = supabase.createClient(window.TVA.url, window.TVA.key);
-let presets = {};
+const MAXMEDIA = 15 * 1024 * 1024;
+let presets = {}, meta = {}, coms = {}, openComs = {};
 let me = null, role = null, personas = {}, posts = [], scores = {}, mine = {}, authors = {}, newest = null;
+let view = 'feed', mediaId = null, tagQ = null;
+let screen = location.hash === '#ecran', sIdx = 0, sTimer = null, sPaused = false, sTop = null, sNewUntil = 0;
 
-// Installation sur l'écran d'accueil
+// Installation : encart à la première ouverture, bouton dans le panneau ensuite
 let deferred = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').style.display = 'block'; });
-$('install').onclick = async () => { if (!deferred) return; deferred.prompt(); deferred = null; $('install').style.display = 'none'; };
-const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
-if (ios) $('ioshint').hidden = false;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').hidden = false; $('vinstall').hidden = false; $('vother').hidden = true; });
+async function doInstall() { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; $('veil').hidden = true; }
+$('install').onclick = doInstall; $('vinstall').onclick = doInstall;
+$('vlater').onclick = () => { $('veil').hidden = true; try { localStorage.setItem('tva-install-later', '1'); } catch (e) {} };
+if (!standalone) {
+  if (ios) { $('install').hidden = false; $('install').onclick = () => { $('veil').hidden = false; }; }
+  let later = null; try { later = localStorage.getItem('tva-install-later'); } catch (e) {}
+  if (!later && location.hash !== '#publier' && location.hash !== '#ecran') setTimeout(() => {
+    if (ios) $('vios').hidden = false; else if (!deferred) $('vother').hidden = false;
+    $('veil').hidden = false;
+  }, 900);
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 function parisLocalNow() {
@@ -146,57 +233,231 @@ async function compress(file) {
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return await new Promise(r => c.toBlob(r, 'image/jpeg', 0.72));
 }
+const mediaKind = f => f.type.startsWith('video/') ? 'video' : f.type.startsWith('audio/') ? 'audio' : 'image';
+$('file').onchange = () => { const f = $('file').files[0]; $('podl').hidden = !(f && mediaKind(f) === 'audio'); };
 
-function render() {
-  const f = $('feed'); f.textContent = '';
-  const list = posts.slice().sort((a, b) => (b.pinned - a.pinned) || (new Date(b.shown_at) - new Date(a.shown_at)));
-  if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
-  for (const p of list) {
-    const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
-    const c = el('article', 'card post');
-    if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
-    const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555';
-    const who = el('div', 'who'); who.append(el('b', '', pe.name), el('span', '', [pe.handle, fmt.format(new Date(p.shown_at))].filter(Boolean).join(' · ')));
-    hd.append(av, who); c.append(hd);
-    if (role) {
-      const ex = el('div', 'ex');
-      if (new Date(p.shown_at) > new Date()) ex.append(el('span', 'tag', 'Programmée'));
-      if (p.hidden) ex.append(el('span', 'tag', 'Masquée'));
-      if (role === 'EXCON') {
-        if (authors[p.id]) ex.append(el('span', 'tag', 'Publiée par ' + authors[p.id]));
-        const hb = el('button', 'btn ghost sm', p.hidden ? 'Rétablir' : 'Masquer'); hb.onclick = () => excon(p.id, {hidden: !p.hidden});
-        const pb = el('button', 'btn ghost sm', p.pinned ? 'Désépingler' : 'Épingler'); pb.onclick = () => excon(p.id, {pinned: !p.pinned});
-        ex.append(hb, pb);
-      }
-      if (ex.childNodes.length) c.append(ex);
+function parseComs(s) {
+  return s.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(':'); return i > 0 ? {n: l.slice(0, i).trim(), t: l.slice(i + 1).trim()} : {n: 'Anonyme', t: l}; }).filter(c => c.t);
+}
+const comsText = a => (a || []).map(c => c.n + ' : ' + c.t).join('\n');
+const initials = n => n.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+function k(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + ' k' : String(n); }
+const isFuture = p => new Date(p.shown_at) > new Date();
+const CITIES = ['TOKMAK','POLOHY','MELITOPOL','BERDIANSK','ORIKHIV','ENERHODAR','KAMIANKA','VASSYLIVKA','CHERNIHIVKA','VESELE','ROZIVKA','MARIUPOL','DNIPRORUDNE','KALMIUSKE','VOLNOVAKHA','ANDRIYIVKA','MYKHAILIVKA','ZAPORIZHZHIA'];
+const TAGRE = new RegExp('(#[\\p{L}\\p{N}_]+|\\b(?:' + CITIES.join('|') + ')\\b)', 'gu');
+const norm = t => t.replace(/^#/, '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function richBody(text, cls) {
+  const d = el('div', cls || 'body');
+  if (screen) { d.textContent = text; return d; }
+  let last = 0; text.replace(TAGRE, (m, _g, i) => { d.append(document.createTextNode(text.slice(last, i))); const a = el('a', 'lk', m); a.href = '#t=' + encodeURIComponent(norm(m)); a.onclick = e => { e.preventDefault(); openTag(norm(m)); }; d.append(a); last = i + m.length; return m; });
+  d.append(document.createTextNode(text.slice(last))); return d;
+}
+function matchesTag(p, q) { const re = new RegExp('(^|[^\\p{L}\\p{N}_])#?' + q + '($|[^\\p{L}\\p{N}_])', 'u'); return re.test(norm(p.body)); }
+
+function card(p) {
+  const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
+  const c = el('article', 'card post');
+  if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
+  const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555';
+  const who = el('div', 'who'); const nb = el('b', '', pe.name); who.append(nb, el('span', '', [pe.handle, fmt.format(new Date(p.shown_at))].filter(Boolean).join(' · ')));
+  av.onclick = nb.onclick = () => openMedia(p.persona_id);
+  hd.append(av, who); c.append(hd);
+  if (role) {
+    const ex = el('div', 'ex');
+    if (isFuture(p)) ex.append(el('span', 'tag', 'Programmée'));
+    if (p.hidden) ex.append(el('span', 'tag', 'Masquée'));
+    if (role === 'EXCON') {
+      if (meta[p.id]) ex.append(el('span', 'tag', 'Inject ' + meta[p.id]));
+      if (authors[p.id]) ex.append(el('span', 'tag', 'Publiée par ' + (authors[p.id] === 'EXCON' ? 'EXCON' : authors[p.id])));
+      const hb = el('button', 'btn ghost sm', p.hidden ? 'Rétablir' : 'Masquer'); hb.onclick = () => excon(p.id, {hidden: !p.hidden});
+      const pb = el('button', 'btn ghost sm', p.pinned ? 'Désépingler' : 'Épingler'); pb.onclick = () => excon(p.id, {pinned: !p.pinned});
+      ex.append(hb, pb);
     }
-    c.append(el('div', 'body', p.body));
-    if (p.image_path) { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = sb.storage.from('images').getPublicUrl(p.image_path).data.publicUrl; c.append(im); }
-    const s = scores[p.id] || {likes:0, dislikes:0};
-    const L = s.likes + (p.sim_likes || 0), D = s.dislikes + (p.sim_dislikes || 0);
-    const st = el('div', 'stats');
-    const left = p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + k(L - 1) + ' autres' : '👍 ' + k(L);
-    const right = [D ? '👎 ' + k(D) : '', p.sim_comments ? k(p.sim_comments) + ' commentaires' : '', p.sim_shares ? k(p.sim_shares) + ' partages' : ''].filter(Boolean).join(' · ');
-    st.append(el('span', '', left), el('span', '', right)); c.append(st);
-    if (role === 'EXCON') { const eb = el('button', 'btn ghost sm', 'Modifier les réactions préparées'); eb.style.margin = '8px 14px 0'; eb.onclick = () => editSim(p, c, eb); c.insertBefore(eb, st); }
-    const acts = el('div', 'acts');
-    const up = el('button', mine[p.id] === 1 ? 'on' : '', "👍 J'aime"); up.onclick = () => react(p.id, 1);
-    const dn = el('button', mine[p.id] === -1 ? 'on dn' : '', "👎 Je n'aime pas"); dn.onclick = () => react(p.id, -1);
-    acts.append(up, dn); c.append(acts);
-    f.append(c);
+    if (ex.childNodes.length) c.append(ex);
   }
+  c.append(richBody(p.body));
+  if (p.image_path) {
+    const url = /^(pub\/|https?:)/.test(p.image_path) ? p.image_path : sb.storage.from('images').getPublicUrl(p.image_path).data.publicUrl;
+    if (p.media_kind === 'video') { const v = el('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = url; c.append(v); }
+    else if (p.media_kind === 'audio') { const pod = el('div', 'pod'); pod.append(el('b', '', '🎙 ' + (p.media_title || 'Podcast'))); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = url; pod.append(a); c.append(pod); }
+    else { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = url; c.append(im); }
+  }
+  const s = scores[p.id] || {likes:0, dislikes:0};
+  const L = s.likes + (p.sim_likes || 0), D = s.dislikes + (p.sim_dislikes || 0);
+  const list = p.sim_comment_list || [];
+  const real = coms[p.id] || [];
+  const nc = Math.max(p.sim_comments || 0, list.length) + real.filter(x => !x.hidden).length;
+  const st = el('div', 'stats');
+  const left = p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + k(L - 1) + ' autres' : '👍 ' + k(L);
+  const right = [D ? '👎 ' + k(D) : '', nc ? k(nc) + (nc > 1 ? ' commentaires' : ' commentaire') : '', p.sim_shares ? k(p.sim_shares) + ' partages' : ''].filter(Boolean).join(' · ');
+  c.append(el('div', 'ipl', 'Exercice – propriété intellectuelle EDGT')); st.append(el('span', '', left), el('span', '', right)); c.append(st);
+  if (role === 'EXCON') { const rl = el('div', 'real'); const rc = real.filter(x => !x.hidden).length; rl.append(el('b', '', 'Réactions réelles des joueurs : '), document.createTextNode('👍 ' + s.likes + ' · 👎 ' + s.dislikes + ' · solde ' + (s.likes - s.dislikes >= 0 ? '+' : '') + (s.likes - s.dislikes) + ' · 💬 ' + rc)); c.append(rl); }
+  if (list.length || real.length) {
+    const cs = el('div', 'coms');
+    list.slice(0, 3).forEach(x => { const r = el('div', 'com'); const a = el('span', 'av', initials(x.n) || '?'); const d = el('div'); d.append(el('b', '', x.n), document.createTextNode(x.t)); r.append(a, d); cs.append(r); });
+    const shown = openComs[p.id] ? real : real.slice(-3);
+    if (shown.length < real.length) { const m = el('button', 'more', 'Voir les ' + real.length + ' commentaires'); m.onclick = () => { openComs[p.id] = true; render(); }; cs.append(m); }
+    shown.forEach(x => { const pe2 = personas[x.persona_id] || {name: x.persona_id, color:'#555'}; const r = el('div', 'com'); const a = el('span', 'av', pe2.initials || '?'); a.style.background = pe2.color || '#555'; a.style.cursor = 'pointer'; a.onclick = () => openMedia(x.persona_id);
+      const d = el('div'); d.append(el('b', '', pe2.name), document.createTextNode(x.body), el('small', '', fmt.format(new Date(x.created_at)) + (x.hidden ? ' · masqué' : '')));
+      if (role === 'EXCON') { const hb = el('button', 'more', x.hidden ? 'Rétablir' : 'Masquer'); hb.onclick = async () => { const r2 = await sb.from('comments').update({hidden: !x.hidden}).eq('id', x.id); if (!r2.error) loadAll(); }; d.append(hb); }
+      r.append(a, d); cs.append(r); });
+    c.append(cs);
+  }
+  if (role) {
+    const fm = el('div', 'cform'); const ps = $('persona').cloneNode(true); ps.removeAttribute('id'); ps.setAttribute('aria-label', 'Commenter en tant que');
+    const inp = el('input'); inp.placeholder = 'Commenter en tant que ce personnage'; inp.maxLength = 1000; inp.setAttribute('aria-label', 'Commentaire');
+    const sbt = el('button', 'btn sm', 'Commenter');
+    sbt.onclick = async () => { const body = inp.value.trim(); if (!body) return; sbt.disabled = true; const r2 = await sb.from('comments').insert({post_id: p.id, persona_id: ps.value, body}); sbt.disabled = false; if (r2.error) { inp.value = 'Échec : ' + r2.error.message; return; } openComs[p.id] = true; loadAll(); };
+    fm.append(ps, inp, sbt); c.append(fm);
+  }
+  if (role === 'EXCON') { const eb = el('button', 'btn ghost sm', 'Modifier les réactions préparées'); eb.style.margin = '8px 14px 0'; eb.onclick = () => editSim(p, eb); c.insertBefore(eb, st); }
+  const acts = el('div', 'acts');
+  const up = el('button', mine[p.id] === 1 ? 'on' : '', "👍 J'aime"); up.onclick = () => react(p.id, 1);
+  const dn = el('button', mine[p.id] === -1 ? 'on dn' : '', "👎 Je n'aime pas"); dn.onclick = () => react(p.id, -1);
+  acts.append(up, dn); c.append(acts);
+  return c;
 }
 
+const published = () => posts.filter(p => !isFuture(p) && !p.hidden);
+function render() {
+  if (screen) return renderScreen();
+  const f = $('feed'); f.textContent = '';
+  if (view === 'tag') {
+    const fl = el('div', 'card filt'); const back = el('button', 'btn ghost sm', '← Fil'); back.onclick = goHome;
+    const lab = CITIES.map(c => c.toLowerCase()).includes(tagQ) ? tagQ.toUpperCase() : '#' + tagQ;
+    fl.append(back, el('h2', '', lab)); f.append(fl);
+    const list = posts.filter(p => (role === 'EXCON' || !isFuture(p)) && matchesTag(p, tagQ)).sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at));
+    fl.append(el('span', 'hint', list.length + (list.length > 1 ? ' publications' : ' publication')));
+    list.forEach(p => f.append(card(p)));
+    return;
+  }
+  if (view === 'bil') return renderBilan(f);
+  if (view === 'media') {
+    const pe = personas[mediaId] || {name: mediaId, color:'#555'};
+    const pr = el('div', 'card prof'); const back = el('button', 'btn ghost sm', '← Fil'); back.onclick = goHome;
+    const av = el('div', 'av', pe.initials || '?'); av.style.background = pe.color || '#555';
+    pr.append(back, av, el('h2', '', pe.name)); if (pe.handle) pr.append(el('span', 'hint', pe.handle)); if (pe.kind) pr.append(el('span', 'tag', pe.kind));
+    f.append(pr);
+    const list = posts.filter(p => p.persona_id === mediaId && (role === 'EXCON' || !isFuture(p) || role)).sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at));
+    if (!list.length) f.append(el('p', 'msg', 'Aucune publication pour le moment.'));
+    list.forEach(p => f.append(card(p)));
+    return;
+  }
+  if (view === 'next') {
+    const list = posts.filter(isFuture).sort((a, b) => new Date(a.shown_at) - new Date(b.shown_at));
+    if (!list.length) { f.append(el('p', 'msg', 'Aucune publication programmée.')); return; }
+    let day = '';
+    list.forEach(p => { const d = fmtDay.format(new Date(p.shown_at)); if (d !== day) { day = d; f.append(el('p', 'day', d)); } f.append(card(p)); });
+    return;
+  }
+  const list = posts.filter(p => role !== 'EXCON' || !isFuture(p)).sort((a, b) => (b.pinned - a.pinned) || (new Date(b.shown_at) - new Date(a.shown_at)));
+  if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
+  list.forEach(p => f.append(card(p)));
+}
+function setView(v, id) {
+  view = v; mediaId = id || null;
+  $('tfeed').className = 'btn sm' + (v === 'feed' ? '' : ' ghost'); $('tnext').className = 'btn sm' + (v === 'next' ? '' : ' ghost'); $('tbil').className = 'btn sm' + (v === 'bil' ? '' : ' ghost');
+  render(); scrollTo({top:0});
+}
+function openMedia(id) { history.pushState(null, '', '#m=' + encodeURIComponent(id)); setView('media', id); }
+function openTag(q) { tagQ = q; history.pushState(null, '', '#t=' + encodeURIComponent(q)); setView('tag'); }
+function goHome() { if (/^#(m|t)=/.test(location.hash)) history.pushState(null, '', location.pathname); setView('feed'); }
+$('home').onclick = () => { if (screen) return; goHome(); }; $('tfeed').onclick = () => setView('feed'); $('tnext').onclick = () => setView('next'); $('tbil').onclick = () => setView('bil');
+function routeHash() { const m = location.hash.match(/^#m=(.+)$/), t = location.hash.match(/^#t=(.+)$/);
+  if (m) setView('media', decodeURIComponent(m[1])); else if (t) { tagQ = decodeURIComponent(t[1]); setView('tag'); } else setView('feed'); }
+addEventListener('popstate', routeHash);
+
+// Bilan EXCON : réactions réelles des joueurs par publication, et export de la base
+function renderBilan(f) {
+  const bx = el('div', 'card box'); bx.append(el('h2', '', 'Bilan des réactions réelles'));
+  bx.append(el('p', 'hint', 'Réactions des joueurs seulement (les réactions préparées sont exclues). Solde = j\'aime moins je n\'aime pas.'));
+  const list = posts.filter(p => !isFuture(p)).sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at));
+  const tb = el('table', 'bil'); const hr = el('tr'); ['Publication', 'Inject', '👍', '👎', 'Solde', '💬'].forEach((h, i) => hr.append(el('th', i > 1 ? 'n' : '', h))); tb.append(hr);
+  let tl = 0, td = 0;
+  list.forEach(p => { const s = scores[p.id] || {likes:0, dislikes:0}; tl += s.likes; td += s.dislikes; const pe = personas[p.persona_id] || {name: p.persona_id};
+    const tr = el('tr'); const c1 = el('td'); const a = el('a', 'lk', pe.name); a.onclick = () => openMedia(p.persona_id); c1.append(a, el('div', 'hint', fmt.format(new Date(p.shown_at)) + ' · ' + p.body.slice(0, 70) + (p.body.length > 70 ? '…' : '')));
+    const so = s.likes - s.dislikes;
+    tr.append(c1, el('td', '', meta[p.id] || ''), el('td', 'n', String(s.likes)), el('td', 'n', String(s.dislikes)), el('td', 'n', (so > 0 ? '+' : '') + so), el('td', 'n', String((coms[p.id] || []).filter(x => !x.hidden).length))); tb.append(tr); });
+  const w = el('div', 'bilwrap'); w.append(tb);
+  bx.append(el('p', 'msg', list.length + ' publications diffusées · 👍 ' + tl + ' · 👎 ' + td), w);
+  const ex = el('button', 'btn ghost', 'Exporter la base (fichier JSON)'); ex.onclick = exportDb; bx.append(ex);
+  f.append(bx);
+}
+async function exportDb() {
+  const tabs = ['personas', 'posts', 'comments', 'post_scores', 'post_meta', 'post_authors', 'presets']; const out = {exported_at: new Date().toISOString()};
+  for (const t of tabs) { const r = await sb.from(t).select('*').limit(5000); out[t] = r.error ? {error: r.error.message} : r.data; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'}));
+  a.download = 'TV-ACHILLE_sauvegarde_' + parisLocalNow().replace(/[-:T]/g, '').slice(0, 12) + '.json'; document.body.append(a); a.click(); a.remove();
+}
+
+// Mode écran : une publication à la fois, en grand, défilement automatique
+function bigCard(p) {
+  const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
+  const c = el('article', 'card big');
+  const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || '?'); av.style.background = pe.color || '#555';
+  const who = el('div', 'who'); const nb = el('b', '', pe.name); if (Date.now() < sNewUntil && p.shown_at === sTop) nb.append(el('span', 'newtag', 'NOUVEAU'));
+  who.append(nb, el('span', '', [pe.handle, fmt.format(new Date(p.shown_at))].filter(Boolean).join(' · '))); hd.append(av, who); c.append(hd, richBody(p.body));
+  if (p.image_path) {
+    const url = /^(pub\/|https?:)/.test(p.image_path) ? p.image_path : sb.storage.from('images').getPublicUrl(p.image_path).data.publicUrl;
+    const m = el('div', 'media');
+    if (p.media_kind === 'video') { const v = el('video'); v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.src = url; m.append(v); }
+    else if (p.media_kind === 'audio') { const pod = el('div', 'pod'); pod.append(el('b', '', '🎙 ' + (p.media_title || 'Podcast'))); m.append(pod); }
+    else { const im = el('img'); im.alt = ''; im.src = url; m.append(im); }
+    c.append(m);
+  } else c.classList.add('nomedia');
+  const s = scores[p.id] || {likes:0, dislikes:0}; const L = s.likes + (p.sim_likes || 0), D = s.dislikes + (p.sim_dislikes || 0);
+  const nc = Math.max(p.sim_comments || 0, (p.sim_comment_list || []).length) + (coms[p.id] || []).filter(x => !x.hidden).length;
+  const st = el('div', 'stats'); st.append(el('span', '', p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + k(L - 1) + ' autres' : '👍 ' + k(L)), el('span', '', [D ? '👎 ' + k(D) : '', nc ? k(nc) + ' commentaires' : '', p.sim_shares ? k(p.sim_shares) + ' partages' : ''].filter(Boolean).join(' · ')));
+  c.append(st); return c;
+}
+function renderScreen() {
+  const f = $('feed'); f.textContent = '';
+  const list = published().sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at)).slice(0, 15);
+  if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
+  if (sIdx >= list.length) sIdx = 0;
+  const p = list[sIdx]; f.append(bigCard(p));
+  const bar = el('div', 'sbar'); const dots = el('div', 'dots'); list.forEach((_, i) => dots.append(el('i', i === sIdx ? 'on' : '')));
+  const ctr = el('div', 'row'); ctr.style.flex = '0 0 auto';
+  const pv = el('button', 'btn ghost sm', '‹'); pv.setAttribute('aria-label', 'Précédente'); pv.onclick = () => step(-1);
+  const pa = el('button', 'btn ghost sm', sPaused ? '▶' : '❚❚'); pa.setAttribute('aria-label', sPaused ? 'Reprendre' : 'Pause'); pa.onclick = () => { sPaused = !sPaused; schedule(); renderScreen(); };
+  const nx = el('button', 'btn ghost sm', '›'); nx.setAttribute('aria-label', 'Suivante'); nx.onclick = () => step(1);
+  const q = el('button', 'btn ghost sm', 'Quitter'); q.onclick = exitScreen;
+  ctr.append(pv, pa, nx, q); bar.append(dots, el('span', 'ipl', 'Exercice – propriété intellectuelle EDGT'), ctr); f.append(bar);
+  schedule(p);
+}
+function schedule(p) { clearTimeout(sTimer); if (sPaused || !screen) return; const len = p ? p.body.length : 200; sTimer = setTimeout(() => step(1), Math.min(30000, 10000 + len * 25)); }
+function step(d) { const n = Math.min(15, published().length) || 1; sIdx = (sIdx + d + n) % n; renderScreen(); }
+let wake = null;
+async function enterScreen(fromClick) {
+  screen = true; document.body.classList.add('screen'); $('veil').hidden = true; sIdx = 0;
+  if (location.hash !== '#ecran') history.replaceState(null, '', '#ecran');
+  if (fromClick && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
+  renderScreen();
+}
+function exitScreen() { screen = false; clearTimeout(sTimer); document.body.classList.remove('screen'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (wake) { wake.release().catch(() => {}); wake = null; } history.replaceState(null, '', location.pathname); setView('feed'); }
+$('screenbtn').onclick = () => enterScreen(true);
+document.addEventListener('keydown', e => { if (!screen) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ') { e.preventDefault(); sPaused = !sPaused; renderScreen(); } else if (e.key === 'Escape' && !document.fullscreenElement) exitScreen(); });
+document.addEventListener('visibilitychange', async () => { if (screen && !document.hidden && !wake) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
+
 async function loadAll() {
-  const [ps, sc, my] = await Promise.all([
-    sb.from('posts').select('*').order('shown_at', {ascending:false}).limit(300),
+  const [ps, sc, my, cm] = await Promise.all([
+    sb.from('posts').select('*').order('shown_at', {ascending:false}).limit(400),
     sb.from('post_scores').select('*'),
-    sb.from('reactions').select('post_id,value').eq('uid', me)
+    sb.from('reactions').select('post_id,value').eq('uid', me),
+    sb.from('comments').select('id,post_id,persona_id,body,created_at,hidden').order('created_at').limit(3000)
   ]);
   if (ps.error) throw ps.error;
+  coms = {}; (cm.data || []).forEach(x => (coms[x.post_id] = coms[x.post_id] || []).push(x));
   posts = ps.data; scores = {}; (sc.data || []).forEach(r => scores[r.post_id] = r); mine = {}; (my.data || []).forEach(r => mine[r.post_id] = r.value);
-  newest = posts.reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null);
-  if (role === 'EXCON') { const a = await sb.from('post_authors').select('post_id,role'); authors = {}; (a.data || []).forEach(r => authors[r.post_id] = r.role); }
+  const now = new Date().toISOString();
+  newest = posts.filter(p => p.shown_at <= now).reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null);
+  if (screen) { const top = published().reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null); if (sTop && top && top > sTop) { sIdx = 0; sNewUntil = Date.now() + 120000; } sTop = top; }
+  if (role === 'EXCON') {
+    const [a, m] = await Promise.all([sb.from('post_authors').select('post_id,role'), sb.from('post_meta').select('post_id,mel_mil')]);
+    authors = {}; (a.data || []).forEach(r => authors[r.post_id] = r.role);
+    meta = {}; (m.data || []).forEach(r => { if (r.mel_mil) meta[r.post_id] = r.mel_mil; });
+  }
   render();
 }
 async function refreshScores() { const sc = await sb.from('post_scores').select('*'); if (!sc.error) { scores = {}; sc.data.forEach(r => scores[r.post_id] = r); render(); } }
@@ -209,32 +470,32 @@ async function react(id, v) {
   const r = next ? await sb.from('reactions').upsert({post_id:id, uid:me, value:next}) : await sb.from('reactions').delete().eq('post_id', id).eq('uid', me);
   if (r.error) { mine[id] = prev; refreshScores(); }
 }
-function k(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + ' k' : String(n); }
-function editSim(p, card, btn) {
+function editSim(p, btn) {
   const box = el('div', 'box'); const row = el('div', 'row');
   const f = [['sim_label', 'Qui réagit', 'text'], ['sim_likes', "J'aime", 'number'], ['sim_dislikes', "Je n'aime pas", 'number'], ['sim_comments', 'Commentaires', 'number'], ['sim_shares', 'Partages', 'number']]
     .map(([key, lab, type]) => { const l = el('label', '', lab); const i = el('input'); i.type = type; i.value = p[key] ?? ''; l.append(i); row.append(l); return [key, i]; });
+  const cl = el('label', '', 'Commentaires affichés (un par ligne, « Nom : texte »)'); const ta = el('textarea', 'small'); ta.value = comsText(p.sim_comment_list); cl.append(ta);
   const ok = el('button', 'btn sm', 'Enregistrer');
-  ok.onclick = () => { const patch = {}; f.forEach(([key, i]) => patch[key] = i.type === 'number' ? Math.max(0, parseInt(i.value || '0', 10)) : (i.value.trim() || null)); excon(p.id, patch); };
-  box.append(row, ok); btn.replaceWith(box);
+  ok.onclick = () => { const patch = {}; f.forEach(([key, i]) => patch[key] = i.type === 'number' ? Math.max(0, parseInt(i.value || '0', 10)) : (i.value.trim() || null)); const cs = parseComs(ta.value); patch.sim_comment_list = cs.length ? cs : null; excon(p.id, patch); };
+  box.append(row, cl, ok); btn.replaceWith(box);
 }
 async function excon(id, patch) { const r = await sb.from('posts').update(patch).eq('id', id); if (!r.error) loadAll(); }
 
 async function setupRole() {
   const r = await sb.rpc('my_role'); role = r.data || null;
-  $('role').hidden = !role; $('role').textContent = role || '';
-  $('composer').hidden = !role;
+  $('role').hidden = !role; $('role').textContent = role === 'EXCON' ? 'EXCON · G10 CORPS' : (role || '');
+  $('composer').hidden = !role; $('simbox').hidden = role !== 'EXCON'; $('tabs').hidden = role !== 'EXCON';
   $('codebox').hidden = !!role || location.hash !== '#publier';
   if (!role) return;
-  const pr = await sb.from('personas').select('*').order('sort'); personas = {}; (pr.data || []).forEach(p => personas[p.id] = p);
   const sel = $('persona'); sel.textContent = '';
-  const grp = {}; Object.values(personas).filter(p => role === 'EXCON' || p.roles.includes(role)).forEach(p => { const k = p.kind || 'Autres'; if (!grp[k]) { grp[k] = document.createElement('optgroup'); grp[k].label = k; sel.append(grp[k]); } const o = el('option', '', p.name); o.value = p.id; grp[k].append(o); });
+  const grp = {}; Object.values(personas).sort((a, b) => a.sort - b.sort).filter(p => role === 'EXCON' || p.roles.includes(role)).forEach(p => { const k = p.kind || 'Autres'; if (!grp[k]) { grp[k] = document.createElement('optgroup'); grp[k].label = k; sel.append(grp[k]); } const o = el('option', '', p.name); o.value = p.id; grp[k].append(o); });
   $('when').value = parisLocalNow();
+  if (role !== 'EXCON') return;
   const ps = await sb.from('presets').select('*').order('day'); presets = {}; const ps2 = $('preset'); ps2.length = 1;
   (ps.data || []).forEach(x => { presets[x.id] = x; const o = el('option', '', [x.day, x.mel_mil, x.title].filter(Boolean).join(' · ')); o.value = x.id; ps2.append(o); });
 }
 $('preset').onchange = () => { const x = presets[$('preset').value] || {};
-  $('slabel').value = x.sim_label || ''; $('slikes').value = x.sim_likes || 0; $('sdis').value = x.sim_dislikes || 0; $('scom').value = x.sim_comments || 0; $('sshare').value = x.sim_shares || 0; };
+  $('slabel').value = x.sim_label || ''; $('slikes').value = x.sim_likes || 0; $('sdis').value = x.sim_dislikes || 0; $('scom').value = x.sim_comments || 0; $('sshare').value = x.sim_shares || 0; $('slist').value = comsText(x.comments); };
 
 $('claim').onclick = async () => {
   const r = await sb.rpc('claim_role', {p_code: $('code').value.trim()});
@@ -247,29 +508,38 @@ $('send').onclick = async () => {
   const body = $('text').value.trim(); if (!body) { $('cmsg').textContent = 'Le texte est vide.'; return; }
   $('send').disabled = true; $('cmsg').textContent = 'Publication…'; $('cmsg').className = 'msg';
   try {
-    let image_path = null; const file = $('file').files[0];
-    if (file) { const blob = await compress(file); image_path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
-      const up = await sb.storage.from('images').upload(image_path, blob, {contentType:'image/jpeg'}); if (up.error) throw up.error; }
-    const n = id => Math.max(0, parseInt($(id).value || '0', 10));
-    const ins = await sb.from('posts').insert({persona_id: $('persona').value, body, image_path, shown_at: parisToISO($('when').value || parisLocalNow()),
-      sim_label: $('slabel').value.trim() || null, sim_likes: n('slikes'), sim_dislikes: n('sdis'), sim_comments: n('scom'), sim_shares: n('sshare')}).select('id').single();
+    let image_path = null, media_kind = null, media_title = null; const file = $('file').files[0];
+    if (file) {
+      media_kind = mediaKind(file);
+      let blob = file, ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, ''), type = file.type;
+      if (media_kind === 'image') { blob = await compress(file); ext = 'jpg'; type = 'image/jpeg'; }
+      else if (file.size > MAXMEDIA) throw new Error('fichier trop lourd (15 Mo au plus). Raccourcissez la vidéo ou le son.');
+      if (media_kind === 'audio') media_title = $('podtitle').value.trim() || null;
+      image_path = Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext;
+      const up = await sb.storage.from('images').upload(image_path, blob, {contentType: type}); if (up.error) throw up.error;
+    }
+    const row = {persona_id: $('persona').value, body, image_path, media_kind, media_title, shown_at: parisToISO($('when').value || parisLocalNow())};
+    if (role === 'EXCON') {
+      const n = id => Math.max(0, parseInt($(id).value || '0', 10)); const cs = parseComs($('slist').value);
+      Object.assign(row, {sim_label: $('slabel').value.trim() || null, sim_likes: n('slikes'), sim_dislikes: n('sdis'), sim_comments: n('scom'), sim_shares: n('sshare'), sim_comment_list: cs.length ? cs : null});
+    }
+    const ins = await sb.from('posts').insert(row).select('id').single();
     if (ins.error) throw ins.error;
-    const pre = presets[$('preset').value]; if (pre) await sb.from('post_meta').insert({post_id: ins.data.id, mel_mil: pre.mel_mil});
-    $('preset').value = ''; $('preset').onchange();
-    $('text').value = ''; $('file').value = ''; $('when').value = parisLocalNow(); $('cmsg').textContent = 'Publié.';
+    const pre = presets[$('preset').value]; if (role === 'EXCON' && pre) await sb.from('post_meta').insert({post_id: ins.data.id, mel_mil: pre.mel_mil});
+    if (role === 'EXCON') { $('preset').value = ''; $('preset').onchange(); }
+    $('text').value = ''; $('file').value = ''; $('podtitle').value = ''; $('podl').hidden = true; $('when').value = parisLocalNow(); $('cmsg').textContent = 'Publié.';
     await loadAll();
   } catch (e) { $('cmsg').textContent = 'Échec : ' + (e.message || e); $('cmsg').className = 'msg err'; }
   $('send').disabled = false;
 };
 
 // Nouvelles publications : temps réel, plus une vérification par minute pour les posts programmés
-let pending = false;
-function showNew() { pending = true; $('newbtn').style.display = 'block'; }
-$('newbtn').onclick = () => { pending = false; $('newbtn').style.display = 'none'; scrollTo({top:0}); loadAll(); };
+function showNew() { $('newbtn').style.display = 'block'; }
+$('newbtn').onclick = () => { $('newbtn').style.display = 'none'; scrollTo({top:0}); loadAll(); };
 async function checkScheduled() {
   const q = sb.from('posts').select('id').lte('shown_at', new Date().toISOString()).limit(1);
   const r = newest ? await q.gt('shown_at', newest) : await q;
-  if (r.data && r.data.length) showNew();
+  if (r.data && r.data.length) { if (role || screen) loadAll(); else showNew(); }
 }
 
 (async () => {
@@ -277,11 +547,13 @@ async function checkScheduled() {
     let { data } = await sb.auth.getSession();
     if (!data.session) { const a = await sb.auth.signInAnonymously(); if (a.error) throw a.error; data = {session: a.data.session}; }
     me = data.session.user.id;
-    const pr = await sb.from('personas').select('*').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
+    const pr = await sb.from('personas').select('id,name,handle,kind,color,initials,roles,sort').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
     await setupRole(); await loadAll();
+    if (screen) enterScreen(false); else if (/^#(m|t)=/.test(location.hash)) routeHash();
     let t = null;
     sb.channel('feed')
-      .on('postgres_changes', {event:'*', schema:'public', table:'posts'}, () => role ? loadAll() : showNew())
+      .on('postgres_changes', {event:'*', schema:'public', table:'posts'}, () => (role || screen) ? loadAll() : showNew())
+      .on('postgres_changes', {event:'*', schema:'public', table:'comments'}, () => { clearTimeout(t); t = setTimeout(loadAll, 800); })
       .on('postgres_changes', {event:'*', schema:'public', table:'reactions'}, () => { clearTimeout(t); t = setTimeout(refreshScores, 1500); })
       .subscribe();
     setInterval(checkScheduled, 60000);
