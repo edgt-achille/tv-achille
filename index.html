@@ -33,7 +33,22 @@ main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-b
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}aside{position:sticky;top:70px}}
 .ipl{font-size:8px;line-height:1.2;color:#8a8f98;text-align:right;padding:2px 14px 0;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px}
-.feed{display:grid;gap:12px}
+.feed{display:grid;gap:22px}
+.post{box-shadow:0 1px 2px rgba(16,32,48,.08),0 4px 14px rgba(16,32,48,.07);border-color:#cfd6de}
+.rtl{display:flex;align-items:center;gap:6px;padding:10px 14px 0;font-size:13px;color:var(--mute);font-weight:600}
+.rtl b{color:var(--ink);cursor:pointer}
+.quote{margin:2px 14px 12px;border:1px solid #cfd6de;border-radius:12px;overflow:hidden;background:#fff}
+.quote .hd{padding:10px 12px 4px!important}.quote .av{width:34px;height:34px;font-size:11px}.quote .who b{font-size:14px}.quote .who span{font-size:12px}
+.quote .body{padding:2px 12px 10px;font-size:15px}
+.quote img,.quote video{max-height:55vh}
+.quote .gone{padding:12px;color:var(--mute);font-size:14px}
+.rtform{display:grid;gap:8px;padding:12px 14px;border-top:1px solid var(--line);background:var(--soft)}
+.rtform .row2{display:flex;gap:8px;flex-wrap:wrap}.rtform select{flex:1 1 200px}.rtform input[type=datetime-local]{flex:0 1 210px}
+.dr td,.dr th{padding:6px 8px;border-bottom:1px solid var(--line);font-size:14px;text-align:left}.dr th.c,.dr td.c{text-align:center}
+.dr input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.drk td{background:var(--bg);font-weight:700;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.rolebox{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.rolebox .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
 .post .hd{display:flex;gap:10px;padding:12px 14px 6px;align-items:center}
 .av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
 .post .av,.post .who b{cursor:pointer}
@@ -47,15 +62,21 @@ main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-b
 .coms{display:grid;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .com{display:flex;gap:8px;align-items:flex-start}
 .com .av{width:30px;height:30px;font-size:11px;background:#8a96a3}
+.verif{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:10px;font-weight:800;vertical-align:1px}
+.av.logo{background-size:cover!important;background-position:center!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .com div{background:var(--soft);border-radius:0 10px 10px 10px;padding:6px 10px;font-size:14px;overflow-wrap:anywhere}
 .com div b{display:block;font-size:13px}
 .com small{display:block;font-size:11px;color:var(--mute)}
 .cform{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .cform select{flex:0 1 200px}.cform input{flex:1 1 180px}
 .more{background:none;border:0;color:var(--acc);font:600 13px/1 inherit;cursor:pointer;padding:4px 0;justify-self:start}
-.acts{display:grid;grid-template-columns:1fr 1fr}
-.acts button{min-height:46px;border:0;background:none;color:var(--mute);font:600 15px/1 inherit;cursor:pointer;border-radius:0 0 12px 12px}
-.acts button.on{color:var(--acc)}.acts button.on.dn{color:var(--bad)}
+.acts{display:flex;gap:10px;padding:10px 14px 12px}
+.acts button{flex:1;min-height:46px;border:1.5px solid #c3ccd6;background:#fff;color:#33414f;font:700 15px/1 inherit;cursor:pointer;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .15s,color .15s,border-color .15s}
+.acts button .ic{font-size:22px;line-height:1}
+.acts button:active{transform:scale(.94)}
+.acts button.on{background:var(--acc);border-color:var(--acc);color:#fff}.acts button.on.dn{background:var(--bad);border-color:var(--bad)}
+.acts button.pop .ic{animation:pop .35s ease}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+.acts.tools{padding-top:0;border-top:0}.acts button.rt{min-height:38px;padding:0 12px;color:var(--acc);border-color:#b9cfe6;background:#f4f8fd;font-size:13px}.acts button.rt .ic{font-size:17px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pin{font-size:12px;color:var(--acc);padding:8px 14px 0}
 .ex{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 10px;font-size:12px;align-items:center}
@@ -146,7 +167,7 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
       <div class="simbox" id="simbox" hidden>
         <label>Réactions préparées (inject MEL-MIL)<select id="preset"><option value="">Aucune</option></select></label>
         <div class="row">
-          <label>Qui réagit<input id="slabel" placeholder="Habitants de TOKMAK"></label>
+          <label>Qui réagit<input id="slabel" placeholder="Prénom + initiale, ex. Olena P."></label>
           <label>J'aime<input id="slikes" type="number" min="0" value="0" inputmode="numeric"></label>
           <label>Je n'aime pas<input id="sdis" type="number" min="0" value="0" inputmode="numeric"></label>
           <label>Commentaires<input id="scom" type="number" min="0" value="0" inputmode="numeric"></label>
@@ -157,7 +178,7 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
       <div class="row"><span class="msg" id="cmsg"></span><button class="btn" id="send" style="flex:0 0 auto">Publier</button></div>
       <p class="hint">Une heure future programme la publication : elle n'apparaît aux joueurs qu'à cette heure.</p>
     </details>
-    <div class="tabs" id="tabs" hidden><button class="btn sm" id="tfeed">Fil</button><button class="btn ghost sm" id="tnext">À venir</button><button class="btn ghost sm" id="tbil">Bilan</button></div>
+    <div class="tabs" id="tabs" hidden><button class="btn sm" id="tfeed">Fil</button><button class="btn ghost sm" id="tnext">À venir</button><button class="btn ghost sm" id="tbil">Bilan</button><button class="btn ghost sm" id="tdro">Droits</button></div>
     <button class="btn new" id="newbtn">Nouvelles publications</button>
     <div class="feed" id="feed"><p class="msg" id="status">Chargement du fil…</p></div>
   </section>
@@ -195,7 +216,7 @@ const fmt = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', day:'nume
 const fmtDay = new Intl.DateTimeFormat('fr-FR', {timeZone:'Europe/Paris', weekday:'long', day:'numeric', month:'long'});
 const sb = supabase.createClient(window.TVA.url, window.TVA.key);
 const MAXMEDIA = 15 * 1024 * 1024;
-let presets = {}, meta = {}, coms = {}, openComs = {};
+let presets = {}, meta = {}, coms = {}, openComs = {}, preac = {};
 let me = null, role = null, personas = {}, posts = [], scores = {}, mine = {}, authors = {}, newest = null;
 let view = 'feed', mediaId = null, tagQ = null;
 let screen = false, sScroll = null, sIdx = 0, sTimer = null, sPaused = false, sTop = null, sNewUntil = 0;
@@ -244,9 +265,19 @@ const mediaKind = f => f.type.startsWith('video/') ? 'video' : f.type.startsWith
 $('file').onchange = () => { const f = $('file').files[0]; $('podl').hidden = !(f && mediaKind(f) === 'audio'); };
 
 function parseComs(s) {
-  return s.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(':'); return i > 0 ? {n: l.slice(0, i).trim(), t: l.slice(i + 1).trim()} : {n: 'Anonyme', t: l}; }).filter(c => c.t);
+  return s.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const i = l.indexOf(':'); return i > 0 ? {n: l.slice(0, i).trim(), t: l.slice(i + 1).trim()} : {n: 'Anonyme', t: l}; }).filter(c => c.t).slice(0, 2);
 }
 const comsText = a => (a || []).map(c => c.n + ' : ' + c.t).join('\n');
+const AVC = ['#5b6c7d','#8a5a44','#2d6a4f','#6d597a','#355070','#b56576','#3a7ca5','#7f5539','#52796f','#9c6644'];
+const avColor = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.codePointAt(0)) >>> 0; return AVC[h % AVC.length]; };
+const logoAv = (node, pe) => { if (pe && pe.logo) { node.textContent = ''; node.classList.add('logo'); node.style.backgroundImage = 'url("' + pe.logo + '")'; } };
+// Réalisme : heure relative, badge « compte vérifié », catégorie neutre pour les spectateurs
+const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  if (m < 0) return fmt.format(new Date(iso)); if (m < 1) return 'à l\'instant'; if (m < 60) return 'il y a ' + m + ' min'; if (m < 24 * 60) return 'il y a ' + Math.floor(m / 60) + ' h';
+  return fmt.format(new Date(iso)); };
+const VERIF = /^(Presse étrangère|Médias nationaux|Parole institutionnelle|Maires|ONG|Parole officielle|Forces armées|Églises)/;
+const nameLine = (nb, pe) => { if (VERIF.test(pe.kind || '')) { const v = el('span', 'verif', '✓'); v.title = 'Compte vérifié'; nb.append(' ', v); } return nb; };
+const publicKind = k => /Médias|Presse/.test(k) ? 'Média' : /Maires/.test(k) ? 'Mairie' : /institutionnelle|officielle/.test(k) ? 'Institution' : /ONG/.test(k) ? 'Organisation' : /Églises/.test(k) ? 'Église' : /Civils/.test(k) ? 'Particulier' : /Forces/.test(k) ? 'Forces armées' : 'Communauté';
 const initials = n => n.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 function k(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + ' k' : String(n); }
 const isFuture = p => new Date(p.shown_at) > new Date();
@@ -264,9 +295,10 @@ function matchesTag(p, q) { const re = new RegExp('(^|[^\\p{L}\\p{N}_])#?' + q +
 function card(p) {
   const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
   const c = el('article', 'card post');
+  if (p.repost_of) { const rl = el('div', 'rtl', '🔁 '); const nb2 = el('b', '', pe.name); nb2.onclick = () => openMedia(p.persona_id); rl.append(nb2, document.createTextNode(' a republié')); c.append(rl); }
   if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
-  const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555';
-  const who = el('div', 'who'); const nb = el('b', '', pe.name); who.append(nb, el('span', '', [pe.handle, fmt.format(new Date(p.shown_at))].filter(Boolean).join(' · ')));
+  const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
+  const who = el('div', 'who'); const nb = el('b', '', pe.name); who.append(nameLine(nb, pe), el('span', '', [pe.handle, ago(p.shown_at)].filter(Boolean).join(' · ')));
   av.onclick = nb.onclick = () => openMedia(p.persona_id);
   hd.append(av, who); c.append(hd);
   if (role) {
@@ -283,32 +315,32 @@ function card(p) {
     }
     if (ex.childNodes.length) c.append(ex);
   }
-  c.append(richBody(p.body));
-  if (p.image_path) {
-    const url = /^(pub\/|https?:)/.test(p.image_path) ? p.image_path : sb.storage.from('images').getPublicUrl(p.image_path).data.publicUrl;
-    if (p.media_kind === 'video') { const v = el('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = url; c.append(v); }
-    else if (p.media_kind === 'audio') { const pod = el('div', 'pod'); pod.append(el('b', '', '🎙 ' + (p.media_title || 'Podcast'))); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = url; pod.append(a); c.append(pod); }
-    else { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = url; c.append(im); }
-  }
+  if (p.body) c.append(richBody(p.body));
+  if (p.repost_of) c.append(quoteCard(p.repost_of));
+  appendMedia(c, p);
   const s = scores[p.id] || {likes:0, dislikes:0};
-  const L = s.likes + (p.sim_likes || 0), D = s.dislikes + (p.sim_dislikes || 0);
+  const pl = (preac[p.id] || []).filter(x => x.value === 1), pd = (preac[p.id] || []).filter(x => x.value === -1);
+  const L = s.likes + pl.length + (p.sim_likes || 0), D = s.dislikes + pd.length + (p.sim_dislikes || 0);
   const list = p.sim_comment_list || [];
   const real = coms[p.id] || [];
   const nc = Math.max(p.sim_comments || 0, list.length) + real.filter(x => !x.hidden).length;
+  const nrt = posts.filter(x => x.repost_of === p.id && !x.hidden && (role === 'EXCON' || !isFuture(x))).length;
   const st = el('div', 'stats');
-  const left = p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + k(L - 1) + ' autres' : '👍 ' + k(L);
-  const right = [D ? '👎 ' + k(D) : '', nc ? k(nc) + (nc > 1 ? ' commentaires' : ' commentaire') : '', p.sim_shares ? k(p.sim_shares) + ' partages' : ''].filter(Boolean).join(' · ');
+  const names = pl.slice(0, 2).map(x => (personas[x.persona_id] || {name: x.persona_id}).name);
+  const lead = names.length ? names : (p.sim_label ? [p.sim_label] : []);
+  const left = lead.length && L > lead.length ? '👍 ' + lead.join(', ') + ' et ' + k(L - lead.length) + (L - lead.length > 1 ? ' autres' : ' autre') : lead.length ? '👍 ' + lead.join(' et ') : '👍 ' + k(L);
+  const right = [D ? '👎 ' + k(D) : '', nc ? k(nc) + (nc > 1 ? ' commentaires' : ' commentaire') : '', (p.sim_shares || 0) + nrt ? k((p.sim_shares || 0) + nrt) + ' partages' : ''].filter(Boolean).join(' · ');
   c.append(el('div', 'ipl', 'Exercice – propriété intellectuelle EDGT')); st.append(el('span', '', left), el('span', '', right)); c.append(st);
   if (role === 'EXCON') { const rl = el('div', 'real'); const rc = real.filter(x => !x.hidden).length; rl.append(el('b', '', 'Réactions réelles des joueurs : '), document.createTextNode('👍 ' + s.likes + ' · 👎 ' + s.dislikes + ' · solde ' + (s.likes - s.dislikes >= 0 ? '+' : '') + (s.likes - s.dislikes) + ' · 💬 ' + rc)); c.append(rl); }
   if (list.length || real.length) {
     const cs = el('div', 'coms');
-    list.slice(0, 3).forEach(x => { const r = el('div', 'com'); const a = el('span', 'av', initials(x.n) || '?'); const d = el('div'); d.append(el('b', '', x.n), document.createTextNode(x.t)); r.append(a, d); cs.append(r); });
     const shown = openComs[p.id] ? real : real.slice(-3);
-    if (shown.length < real.length) { const m = el('button', 'more', 'Voir les ' + real.length + ' commentaires'); m.onclick = () => { openComs[p.id] = true; render(); }; cs.append(m); }
-    shown.forEach(x => { const pe2 = personas[x.persona_id] || {name: x.persona_id, color:'#555'}; const r = el('div', 'com'); const a = el('span', 'av', pe2.initials || '?'); a.style.background = pe2.color || '#555'; a.style.cursor = 'pointer'; a.onclick = () => openMedia(x.persona_id);
-      const d = el('div'); d.append(el('b', '', pe2.name), document.createTextNode(x.body), el('small', '', fmt.format(new Date(x.created_at)) + (x.hidden ? ' · masqué' : '')));
+    if (shown.length < real.length) { const m = el('button', 'more', 'Voir plus de commentaires'); m.onclick = () => { openComs[p.id] = true; render(); }; cs.append(m); }
+    shown.forEach(x => { const pe2 = personas[x.persona_id] || {name: x.persona_id, color:'#555'}; const r = el('div', 'com'); const a = el('span', 'av', pe2.initials || '?'); a.style.background = pe2.color || '#555'; logoAv(a, pe2); a.style.cursor = 'pointer'; a.onclick = () => openMedia(x.persona_id);
+      const d = el('div'); d.append(el('b', '', pe2.name), document.createTextNode(x.body)); if (role === 'EXCON') d.append(el('small', '', 'Commentaire G10 · ' + fmt.format(new Date(x.created_at)) + (x.hidden ? ' · masqué' : '')));
       if (role === 'EXCON') { const hb = el('button', 'more', x.hidden ? 'Rétablir' : 'Masquer'); hb.onclick = async () => { const r2 = await sb.from('comments').update({hidden: !x.hidden}).eq('id', x.id); if (!r2.error) loadAll(); }; d.append(hb); }
       r.append(a, d); cs.append(r); });
+    list.slice(0, Math.max(0, 2 - real.filter(x => !x.hidden).length)).forEach(x => { const r = el('div', 'com'); const a = el('span', 'av', initials(x.n) || '?'); a.style.background = avColor(x.n); const d = el('div'); d.append(el('b', '', x.n), document.createTextNode(x.t)); r.append(a, d); cs.append(r); });
     c.append(cs);
   }
   if (role) {
@@ -320,12 +352,67 @@ function card(p) {
   }
   if (role === 'EXCON') { const eb = el('button', 'btn ghost sm', 'Modifier les réactions préparées'); eb.style.margin = '8px 14px 0'; eb.onclick = () => editSim(p, eb); c.insertBefore(eb, st); }
   const acts = el('div', 'acts');
-  const up = el('button', mine[p.id] === 1 ? 'on' : '', "👍 J'aime"); up.onclick = () => react(p.id, 1);
-  const dn = el('button', mine[p.id] === -1 ? 'on dn' : '', "👎 Je n'aime pas"); dn.onclick = () => react(p.id, -1);
-  acts.append(up, dn); c.append(acts);
+  const btn2 = (cls, ic, lab, v) => { const b = el('button', cls); b.append(el('span', 'ic', ic), el('span', '', lab)); b.setAttribute('aria-pressed', mine[p.id] === v ? 'true' : 'false'); b.onclick = () => { b.classList.add('pop'); react(p.id, v); }; return b; };
+  const up = btn2(mine[p.id] === 1 ? 'on' : '', '👍', "J'aime", 1);
+  const dn = btn2(mine[p.id] === -1 ? 'on dn' : '', '👎', "Je n'aime pas", -1);
+  acts.append(up, dn);
+  c.append(acts);
+  if (role) { const tl = el('div', 'acts tools');
+    const pb2 = el('button', 'rt'); pb2.append(el('span', 'ic', '🎭'), el('span', '', 'Faire réagir')); pb2.onclick = () => personaReactForm(p, c, tl); tl.append(pb2);
+    const rb = el('button', 'rt'); rb.append(el('span', 'ic', '🔁'), el('span', '', 'Republier')); rb.title = 'Republier avec un autre personnage'; rb.onclick = () => repostForm(p, c, tl); tl.append(rb);
+    c.append(tl); }
   return c;
 }
 
+function mediaUrl(path) { return /^(pub\/|https?:)/.test(path) ? path : sb.storage.from('images').getPublicUrl(path).data.publicUrl; }
+function appendMedia(c, p) {
+  if (!p.image_path) return; const url = mediaUrl(p.image_path);
+  if (p.media_kind === 'video') { const v = el('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = url; c.append(v); }
+  else if (p.media_kind === 'audio') { const pod = el('div', 'pod'); pod.append(el('b', '', '🎙 ' + (p.media_title || 'Podcast'))); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = url; pod.append(a); c.append(pod); }
+  else { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = url; c.append(im); }
+}
+// Publication reprise (republication) : encart de l'original
+function quoteCard(id) {
+  const q = el('div', 'quote'); const o = posts.find(x => x.id === id);
+  if (!o || (isFuture(o) && role !== 'EXCON') || (o.hidden && role !== 'EXCON')) { q.append(el('div', 'gone', 'Publication d\'origine indisponible.')); return q; }
+  const pe = personas[o.persona_id] || {name: o.persona_id, color:'#555', initials:'?'};
+  const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
+  const who = el('div', 'who'); const nb = el('b', '', pe.name); who.append(nameLine(nb, pe), el('span', '', [pe.handle, ago(o.shown_at)].filter(Boolean).join(' · ')));
+  av.onclick = nb.onclick = () => openMedia(o.persona_id); hd.append(av, who); q.append(hd);
+  if (o.body) q.append(richBody(o.body)); appendMedia(q, o); return q;
+}
+function personaReactForm(p, c, acts) {
+  if (c.querySelector('.prform')) return;
+  const fm = el('div', 'rtform prform'); fm.append(el('b', '', '🎭 Faire réagir un personnage'));
+  const ps = $('persona').cloneNode(true); ps.removeAttribute('id'); ps.setAttribute('aria-label', 'Personnage');
+  const msg = el('span', 'msg');
+  const cur = () => (preac[p.id] || []).find(x => x.persona_id === ps.value);
+  const upd = () => { const x = cur(); msg.textContent = x ? (x.value === 1 ? 'Ce personnage aime déjà.' : 'Ce personnage n\'aime déjà pas.') : ''; };
+  ps.onchange = upd;
+  const go = async v => { msg.textContent = '…'; const r = v ? await sb.from('persona_reactions').upsert({post_id: p.id, persona_id: ps.value, value: v, author_role: role}) : await sb.from('persona_reactions').delete().eq('post_id', p.id).eq('persona_id', ps.value);
+    if (r.error) { msg.textContent = 'Échec : ' + r.error.message; return; } fm.remove(); loadAll(); };
+  const b1 = el('button', 'btn sm', "👍 J'aime"); b1.onclick = () => go(1);
+  const b2 = el('button', 'btn ghost sm', "👎 Je n'aime pas"); b2.onclick = () => go(-1);
+  const b3 = el('button', 'btn ghost sm', 'Retirer'); b3.onclick = () => go(0);
+  const no = el('button', 'btn ghost sm', 'Fermer'); no.onclick = () => fm.remove();
+  const row = el('div', 'row2'); row.append(ps); const r2 = el('div', 'row2'); r2.append(b1, b2, b3, no, msg);
+  fm.append(row, r2); acts.after(fm); upd();
+}
+function repostForm(p, c, acts) {
+  if (c.querySelector('.rtform')) return;
+  const fm = el('div', 'rtform'); fm.append(el('b', '', '🔁 Republier avec un autre personnage'));
+  const ps = $('persona').cloneNode(true); ps.removeAttribute('id'); ps.setAttribute('aria-label', 'Republier en tant que');
+  const ta = el('textarea', 'small'); ta.placeholder = 'Votre commentaire (facultatif) : ce que ce personnage ajoute'; ta.maxLength = 3000;
+  const when = el('input'); when.type = 'datetime-local'; when.value = parisLocalNow(); when.setAttribute('aria-label', 'Date et heure');
+  const row = el('div', 'row2'); row.append(ps, when);
+  const ok = el('button', 'btn sm', 'Republier'); const no = el('button', 'btn ghost sm', 'Annuler'); const msg = el('span', 'msg');
+  const r2 = el('div', 'row2'); r2.append(ok, no, msg);
+  no.onclick = () => fm.remove();
+  ok.onclick = async () => { ok.disabled = true; msg.textContent = 'Publication…';
+    const r = await sb.from('posts').insert({persona_id: ps.value, body: ta.value.trim(), repost_of: p.id, shown_at: parisToISO(when.value || parisLocalNow())});
+    ok.disabled = false; if (r.error) { msg.textContent = 'Échec : ' + r.error.message; return; } fm.remove(); loadAll(); };
+  fm.append(row, ta, r2); acts.after(fm); ta.focus({preventScroll:true});
+}
 const published = () => posts.filter(p => !isFuture(p) && !p.hidden);
 function render() {
   if (screen) return renderScreen();
@@ -340,11 +427,12 @@ function render() {
     return;
   }
   if (view === 'bil') return renderBilan(f);
+  if (view === 'dro') return renderDroits(f);
   if (view === 'media') {
     const pe = personas[mediaId] || {name: mediaId, color:'#555'};
     const pr = el('div', 'card prof'); const back = el('button', 'btn ghost sm', '← Fil'); back.onclick = goHome;
-    const av = el('div', 'av', pe.initials || '?'); av.style.background = pe.color || '#555';
-    pr.append(back, av, el('h2', '', pe.name)); if (pe.handle) pr.append(el('span', 'hint', pe.handle)); if (pe.kind) pr.append(el('span', 'tag', pe.kind));
+    const av = el('div', 'av', pe.initials || '?'); av.style.background = pe.color || '#555'; logoAv(av, pe);
+    pr.append(back, av, el('h2', '', pe.name)); if (pe.handle) pr.append(el('span', 'hint', pe.handle)); if (pe.kind) pr.append(el('span', 'tag', role ? pe.kind : publicKind(pe.kind)));
     f.append(pr);
     const list = posts.filter(p => p.persona_id === mediaId && (role === 'EXCON' || !isFuture(p) || role)).sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at));
     if (!list.length) f.append(el('p', 'msg', 'Aucune publication pour le moment.'));
@@ -364,13 +452,13 @@ function render() {
 }
 function setView(v, id) {
   view = v; mediaId = id || null;
-  $('tfeed').className = 'btn sm' + (v === 'feed' ? '' : ' ghost'); $('tnext').className = 'btn sm' + (v === 'next' ? '' : ' ghost'); $('tbil').className = 'btn sm' + (v === 'bil' ? '' : ' ghost');
+  $('tfeed').className = 'btn sm' + (v === 'feed' ? '' : ' ghost'); $('tnext').className = 'btn sm' + (v === 'next' ? '' : ' ghost'); $('tbil').className = 'btn sm' + (v === 'bil' ? '' : ' ghost'); $('tdro').className = 'btn sm' + (v === 'dro' ? '' : ' ghost');
   render(); scrollTo({top:0});
 }
 function openMedia(id) { history.pushState(null, '', '#m=' + encodeURIComponent(id)); setView('media', id); }
 function openTag(q) { tagQ = q; history.pushState(null, '', '#t=' + encodeURIComponent(q)); setView('tag'); }
 function goHome() { if (/^#(m|t)=/.test(location.hash)) history.pushState(null, '', location.pathname); setView('feed'); }
-$('home').onclick = () => { if (screen) return; goHome(); }; $('tfeed').onclick = () => setView('feed'); $('tnext').onclick = () => setView('next'); $('tbil').onclick = () => setView('bil');
+$('home').onclick = () => { if (screen) return; goHome(); }; $('tfeed').onclick = () => setView('feed'); $('tnext').onclick = () => setView('next'); $('tbil').onclick = () => setView('bil'); $('tdro').onclick = () => setView('dro');
 function routeHash() { const m = location.hash.match(/^#m=(.+)$/), t = location.hash.match(/^#t=(.+)$/);
   if (m) setView('media', decodeURIComponent(m[1])); else if (t) { tagQ = decodeURIComponent(t[1]); setView('tag'); } else setView('feed'); }
 addEventListener('popstate', routeHash);
@@ -391,8 +479,35 @@ function renderBilan(f) {
   const ex = el('button', 'btn ghost', 'Exporter la base (fichier JSON)'); ex.onclick = exportDb; bx.append(ex);
   f.append(bx);
 }
+// Droits (EXCON) : codes, appareils, personnages autorisés par rôle
+async function renderDroits(f) {
+  const bx = el('div', 'card box'); bx.append(el('h2', '', 'Droits de publication'));
+  bx.append(el('p', 'hint', 'Changer un code empêche toute nouvelle connexion avec l\'ancien. « Déconnecter » retire le droit de publier aux appareils déjà connectés : ils devront saisir le nouveau code. Votre propre appareil EXCON n\'est jamais déconnecté.'));
+  const ra = await sb.rpc('roles_admin'); const rows = ra.data || [];
+  if (ra.error) bx.append(el('p', 'msg err', 'Fonction non installée dans la base : ' + ra.error.message));
+  rows.forEach(r => { const b = el('div', 'rolebox'); b.append(el('b', '', r.role + ' · ' + r.devices + (r.devices > 1 ? ' appareils connectés' : ' appareil connecté') + (r.has_code ? '' : ' · aucun code')));
+    const inp = el('input'); inp.type = 'text'; inp.placeholder = 'Nouveau code (6 caractères au moins)'; inp.autocomplete = 'off';
+    const sc = el('button', 'btn sm', 'Changer le code'); const rv = el('button', 'btn ghost sm', r.role === 'EXCON' ? 'Déconnecter les autres appareils EXCON' : 'Déconnecter les appareils'); const m = el('span', 'msg');
+    sc.onclick = async () => { const v = inp.value.trim(); if (v.length < 6) { m.textContent = '6 caractères au moins.'; return; } const x = await sb.rpc('set_role_code', {p_role: r.role, p_code: v}); m.textContent = x.data ? 'Code changé. Transmettez-le de vive voix.' : 'Refusé (code déjà pris par un autre rôle ?).'; if (x.data) inp.value = ''; };
+    rv.onclick = async () => { if (!confirm('Retirer le droit de publier à ' + (r.role === 'EXCON' ? 'tous les autres appareils EXCON' : 'tous les appareils ' + r.role) + ' ?')) return; const x = await sb.rpc('revoke_role', {p_role: r.role}); m.textContent = x.error ? 'Échec : ' + x.error.message : x.data + ' appareil(s) déconnecté(s).'; renderDroits2(); };
+    const row = el('div', 'row2'); row.append(inp, sc, rv); b.append(row, m); bx.append(b); });
+  f.append(bx);
+  const px = el('div', 'card box'); px.append(el('h2', '', 'Personnages par rôle'));
+  px.append(el('p', 'hint', 'Cochez les personnages que chaque cellule peut utiliser (publier, commenter, republier). L\'EXCON peut toujours tous les utiliser. Effet immédiat, après rechargement de l\'appli chez les G10.'));
+  const tb = el('table', 'dr'); const hr = el('tr'); hr.append(el('th', '', 'Personnage'), el('th', 'c', 'G10 AZUR'), el('th', 'c', 'G10 BK')); tb.append(hr);
+  let kind = null;
+  Object.values(personas).sort((a, b) => a.sort - b.sort).forEach(pe => {
+    if (pe.kind !== kind) { kind = pe.kind; const kr = el('tr', 'drk'); const td = el('td', '', kind || 'Autres'); td.colSpan = 3; kr.append(td); tb.append(kr); }
+    const tr = el('tr'); tr.append(el('td', '', pe.name));
+    ['G10 AZUR', 'G10 BK'].forEach(rl => { const td = el('td', 'c'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = (pe.roles || []).includes(rl); cb.setAttribute('aria-label', pe.name + ' · ' + rl);
+      cb.onchange = async () => { const set = new Set(pe.roles || ['EXCON']); set.add('EXCON'); cb.checked ? set.add(rl) : set.delete(rl); const roles = [...set]; const x = await sb.from('personas').update({roles}).eq('id', pe.id); if (x.error) { cb.checked = !cb.checked; alert('Échec : ' + x.error.message); } else pe.roles = roles; };
+      td.append(cb); tr.append(td); });
+    tb.append(tr); });
+  const w = el('div', 'bilwrap'); w.append(tb); px.append(w); f.append(px);
+}
+function renderDroits2() { if (view === 'dro') render(); }
 async function exportDb() {
-  const tabs = ['personas', 'posts', 'comments', 'post_scores', 'post_meta', 'post_authors', 'presets']; const out = {exported_at: new Date().toISOString()};
+  const tabs = ['personas', 'posts', 'comments', 'persona_reactions', 'post_scores', 'post_meta', 'post_authors', 'presets']; const out = {exported_at: new Date().toISOString()};
   for (const t of tabs) { const r = await sb.from(t).select('*').limit(5000); out[t] = r.error ? {error: r.error.message} : r.data; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'}));
   a.download = 'TV-ACHILLE_sauvegarde_' + parisLocalNow().replace(/[-:T]/g, '').slice(0, 12) + '.json'; document.body.append(a); a.click(); a.remove();
@@ -402,7 +517,7 @@ async function exportDb() {
 function bigCard(p) {
   const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
   const c = el('article', 'card big');
-  const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || '?'); av.style.background = pe.color || '#555';
+  const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || '?'); av.style.background = pe.color || '#555'; logoAv(av, pe);
   const who = el('div', 'who'); const nb = el('b', '', pe.name); if (Date.now() < sNewUntil && p.shown_at === sTop) nb.append(el('span', 'newtag', 'NOUVEAU'));
   who.append(nb, el('span', '', [pe.handle, fmt.format(new Date(p.shown_at))].filter(Boolean).join(' · '))); hd.append(av, who); c.append(hd, richBody(p.body));
   if (p.image_path) {
@@ -451,14 +566,16 @@ document.addEventListener('keydown', e => { if (!screen) return; if (e.key === '
 document.addEventListener('visibilitychange', async () => { if (screen && !document.hidden && !wake) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
 
 async function loadAll() {
-  const [ps, sc, my, cm] = await Promise.all([
+  const [ps, sc, my, cm, pr] = await Promise.all([
     sb.from('posts').select('*').order('shown_at', {ascending:false}).limit(400),
     sb.from('post_scores').select('*'),
     sb.from('reactions').select('post_id,value').eq('uid', me),
-    sb.from('comments').select('id,post_id,persona_id,body,created_at,hidden').order('created_at').limit(3000)
+    sb.from('comments').select('id,post_id,persona_id,body,created_at,hidden').order('created_at').limit(3000),
+    sb.from('persona_reactions').select('post_id,persona_id,value,created_at').order('created_at', {ascending:false}).limit(5000)
   ]);
   if (ps.error) throw ps.error;
   coms = {}; (cm.data || []).forEach(x => (coms[x.post_id] = coms[x.post_id] || []).push(x));
+  preac = {}; (pr.data || []).forEach(x => (preac[x.post_id] = preac[x.post_id] || []).push(x));
   posts = ps.data; scores = {}; (sc.data || []).forEach(r => scores[r.post_id] = r); mine = {}; (my.data || []).forEach(r => mine[r.post_id] = r.value);
   const now = new Date().toISOString();
   newest = posts.filter(p => p.shown_at <= now).reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null);
@@ -534,7 +651,7 @@ function editPost(p, c) {
     await sb.from('reactions').delete().eq('post_id', p.id); await sb.from('comments').delete().eq('post_id', p.id); await sb.from('post_meta').delete().eq('post_id', p.id);
     const r = await sb.from('posts').delete().eq('id', p.id); if (r.error) { msg.textContent = 'Échec : ' + r.error.message; return; } loadAll();
   };
-  box.append(row, lt, lf, lpod, rm, bar); c.replaceWith(box); ta.focus();
+  box.append(row, lt, lf, lpod, rm, bar); c.replaceWith(box); ta.focus({preventScroll:true});
 }
 async function excon(id, patch) { const r = await sb.from('posts').update(patch).eq('id', id); if (!r.error) loadAll(); }
 
@@ -604,13 +721,14 @@ async function checkScheduled() {
     let { data } = await sb.auth.getSession();
     if (!data.session) { const a = await sb.auth.signInAnonymously(); if (a.error) throw a.error; data = {session: a.data.session}; }
     me = data.session.user.id;
-    const pr = await sb.from('personas').select('id,name,handle,kind,color,initials,roles,sort').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
+    const pr = await sb.from('personas').select('id,name,handle,kind,color,initials,roles,sort,logo').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
     await setupRole(); await loadAll();
     if (screen) enterScreen(false); else if (/^#(m|t)=/.test(location.hash)) routeHash();
     let t = null;
     sb.channel('feed')
       .on('postgres_changes', {event:'*', schema:'public', table:'posts'}, () => (role || screen) ? loadAll() : showNew())
       .on('postgres_changes', {event:'*', schema:'public', table:'comments'}, () => { clearTimeout(t); t = setTimeout(loadAll, 800); })
+      .on('postgres_changes', {event:'*', schema:'public', table:'persona_reactions'}, () => { clearTimeout(t); t = setTimeout(loadAll, 800); })
       .on('postgres_changes', {event:'*', schema:'public', table:'reactions'}, () => { clearTimeout(t); t = setTimeout(refreshScores, 1500); })
       .subscribe();
     setInterval(checkScheduled, 60000);
