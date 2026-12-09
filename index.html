@@ -28,6 +28,7 @@ header{position:sticky;top:0;z-index:5;background:var(--brand);color:#fff;paddin
 header .home{display:flex;align-items:center;gap:10px;flex:1;cursor:pointer;background:none;border:0;color:inherit;font:inherit;padding:0;text-align:left}
 header .logo{width:40px;height:40px;flex:none}
 header h1{font-size:18px;margin:0;font-weight:700}
+header .bell{background:rgba(255,255,255,.15);border:0;border-radius:99px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:none}
 header .role{font-size:12px;background:rgba(255,255,255,.15);padding:4px 8px;border-radius:99px;white-space:nowrap}
 main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-bottom) + 40px);display:grid;gap:14px}
 @media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 300px;align-items:start}aside{position:sticky;top:70px}}
@@ -152,7 +153,7 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
 </style>
 </head>
 <body>
-<header><button class="home" id="home" aria-label="Retour au fil"><img class="logo" src="logo.png?v=3" alt=""><h1>TV ACHILLE</h1></button><span class="role" id="role" hidden></span></header>
+<header><button class="home" id="home" aria-label="Retour au fil"><img class="logo" src="logo.png?v=3" alt=""><h1>TV ACHILLE</h1></button><span class="role" id="role" hidden></span><button class="bell" id="bell" hidden aria-label="Alertes">🔕</button></header>
 <main>
   <section style="display:grid;gap:12px;align-content:start">
     <details class="card box" id="composer" hidden>
@@ -187,6 +188,8 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
     <p class="hint">Presse et acteurs publics de la région publient ici. Réagissez avec « J'aime » ou « Je n'aime pas ». Touchez un nom pour voir toutes ses publications.</p>
     <button class="btn ghost" id="screenbtn" hidden>Mode écran</button>
     <button class="btn ghost" id="install" hidden>Installer l'application</button>
+    <button class="btn" id="alerts" hidden>🔔 Recevoir les alertes</button>
+    <p class="hint" id="alertmsg"></p>
     <div id="codebox" hidden>
       <label>Code de publication<input id="code" autocomplete="off" autocapitalize="off"></label>
       <button class="btn" id="claim" style="margin-top:8px">Valider</button>
@@ -237,7 +240,33 @@ if (!standalone) {
     $('veil').hidden = false;
   }, 900);
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); navigator.serviceWorker.addEventListener('message', ev => { if (ev.data === 'refresh') loadAll(); }); }
+// Alertes : notification sur le téléphone à chaque publication mise en ligne par un éditeur (envoyées par la base, même appli fermée)
+const pushOk = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), inApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const b64u = t => { const b = atob((t + '='.repeat((4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function pushSub() { if (!pushOk) return null; const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+async function pushState() {
+  if (!pushOk) { if (isIOS && !inApp) { $('alerts').hidden = false; $('alerts').disabled = true; $('alertmsg').textContent = 'Pour recevoir les alertes, installez d\'abord l\'appli sur l\'écran d\'accueil, puis ouvrez-la depuis son icône.'; } return; }
+  const s = await pushSub(); const on = !!s && Notification.permission === 'granted';
+  $('bell').hidden = false; $('bell').textContent = on ? '🔔' : '🔕'; $('bell').title = on ? 'Alertes activées (toucher pour couper)' : 'Recevoir les alertes';
+  $('alerts').hidden = false; $('alerts').disabled = false; $('alerts').className = on ? 'btn ghost' : 'btn'; $('alerts').textContent = on ? '🔔 Alertes activées · couper' : '🔔 Recevoir les alertes';
+  if (on) { await sb.from('push_subs').upsert({endpoint: s.endpoint, sub: s.toJSON(), uid: me}); }
+  if (Notification.permission === 'denied') $('alertmsg').textContent = 'Alertes bloquées : autorisez les notifications pour TV ACHILLE dans les réglages du téléphone.';
+}
+async function togglePush() {
+  try {
+    const s = await pushSub();
+    if (s && Notification.permission === 'granted') { await sb.from('push_subs').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); $('alertmsg').textContent = 'Alertes coupées.'; return pushState(); }
+    const perm = await Notification.requestPermission(); if (perm !== 'granted') { $('alertmsg').textContent = 'Alertes refusées.'; return pushState(); }
+    const k = await sb.rpc('get_vapid_public'); if (!k.data) { $('alertmsg').textContent = 'Service d\'alertes en cours de démarrage : réessayez dans une minute.'; return; }
+    const reg = await navigator.serviceWorker.ready;
+    const ns = s || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64u(k.data)});
+    const r = await sb.from('push_subs').upsert({endpoint: ns.endpoint, sub: ns.toJSON(), uid: me}); if (r.error) throw r.error;
+    $('alertmsg').textContent = 'Alertes activées : vous serez prévenu de chaque nouvelle publication.'; pushState();
+  } catch (e) { $('alertmsg').textContent = 'Échec : ' + (e.message || e); }
+}
+$('bell').onclick = togglePush; $('alerts').onclick = togglePush;
 
 function parisLocalNow() {
   const p = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date());
@@ -722,7 +751,7 @@ async function checkScheduled() {
     if (!data.session) { const a = await sb.auth.signInAnonymously(); if (a.error) throw a.error; data = {session: a.data.session}; }
     me = data.session.user.id;
     const pr = await sb.from('personas').select('id,name,handle,kind,color,initials,roles,sort,logo').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
-    await setupRole(); await loadAll();
+    await setupRole(); await loadAll(); pushState();
     if (screen) enterScreen(false); else if (/^#(m|t)=/.test(location.hash)) routeHash();
     let t = null;
     sb.channel('feed')
