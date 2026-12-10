@@ -147,12 +147,12 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
 .sbar .row{flex-wrap:nowrap;gap:6px}.sbar .row>*{flex:0 0 auto}
 .dots{display:flex;gap:5px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
 .sbar .ipl{padding:0}
-#veil{position:fixed;inset:0;z-index:20;background:rgba(5,12,24,.72);display:grid;place-items:end center;padding:16px}
-#veil .card{max-width:420px;width:100%;padding:20px;display:grid;gap:12px;justify-items:center;text-align:center;margin-bottom:env(safe-area-inset-bottom)}
-#veil img{width:96px;height:96px}
-#veil h2{margin:0;font-size:19px}
-#veil ol{text-align:left;margin:0;padding-left:20px;font-size:15px}
-#veil .btn{width:100%}
+#veil,#pveil{position:fixed;inset:0;z-index:20;background:rgba(5,12,24,.72);display:grid;place-items:end center;padding:16px}
+#veil .card,#pveil .card{max-width:420px;width:100%;padding:20px;display:grid;gap:12px;justify-items:center;text-align:center;margin-bottom:env(safe-area-inset-bottom)}
+#veil img,#pveil img{width:96px;height:96px}
+#veil h2,#pveil h2{margin:0;font-size:19px}
+#veil ol,#pveil ol{text-align:left;margin:0;padding-left:20px;font-size:15px}
+#veil .btn,#pveil .btn{width:100%}
 </style>
 </head>
 <body>
@@ -212,6 +212,15 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
     <button class="btn ghost" id="vlater">Plus tard</button>
   </div>
 </div>
+<div id="pveil" hidden>
+  <div class="card">
+    <div style="font-size:52px;line-height:1">🔔</div>
+    <h2>Soyez prévenu des nouvelles publications</h2>
+    <p class="hint" style="font-size:15px">Une alerte sur votre téléphone à chaque nouvelle publication importante, même appli fermée.</p>
+    <button class="btn" id="pyes">Activer les alertes</button>
+    <button class="btn ghost" id="plater">Plus tard</button>
+  </div>
+</div>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -234,11 +243,11 @@ const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; $('install').hidden = false; $('vinstall').hidden = false; $('vother').hidden = true; });
 async function doInstall() { if (!deferred) return; deferred.prompt(); await deferred.userChoice.catch(() => {}); deferred = null; $('install').hidden = true; $('veil').hidden = true; }
 $('install').onclick = doInstall; $('vinstall').onclick = doInstall;
-$('vlater').onclick = () => { $('veil').hidden = true; try { localStorage.setItem('tva-install-later', '1'); } catch (e) {} };
+$('vlater').onclick = () => { $('veil').hidden = true; try { localStorage.setItem('tva-install-later', String(Date.now())); } catch (e) {} };
 if (!standalone) {
   if (ios) { $('install').hidden = false; $('install').onclick = () => { $('veil').hidden = false; }; }
   let later = null; try { later = localStorage.getItem('tva-install-later'); } catch (e) {}
-  if (!later && location.hash !== '#publier' && location.hash !== '#ecran') setTimeout(() => {
+  if (!(later && Date.now() - Number(later) < 12 * 3600e3) && location.hash !== '#ecran') setTimeout(() => {
     if (ios) $('vios').hidden = false; else if (!deferred) $('vother').hidden = false;
     $('veil').hidden = false;
   }, 900);
@@ -259,6 +268,7 @@ async function pushState() {
 }
 async function togglePush() {
   try {
+    if (pushOk && Notification.permission === 'default') { const p0 = await Notification.requestPermission(); if (p0 !== 'granted') { $('alertmsg').textContent = 'Alertes refusées.'; return pushState(); } }
     const s = await pushSub();
     if (s && Notification.permission === 'granted') { await sb.from('push_subs').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); $('alertmsg').textContent = 'Alertes coupées.'; return pushState(); }
     const perm = await Notification.requestPermission(); if (perm !== 'granted') { $('alertmsg').textContent = 'Alertes refusées.'; return pushState(); }
@@ -270,6 +280,17 @@ async function togglePush() {
   } catch (e) { $('alertmsg').textContent = 'Échec : ' + (e.message || e); }
 }
 $('bell').onclick = togglePush; $('alerts').onclick = togglePush;
+// Proposition d'alertes : dès que le téléphone peut les recevoir (appli installée sur iPhone), une fois toutes les 12 h tant qu'elles ne sont pas activées
+async function askPush() {
+  if (!pushOk || Notification.permission !== 'default' || (isIOS && !inApp)) return;
+  let later = null; try { later = localStorage.getItem('tva-push-later'); } catch (e) {}
+  if (later && Date.now() - Number(later) < 12 * 3600e3) return;
+  if (await pushSub()) return;
+  const show = () => { if (!$('veil').hidden) return setTimeout(show, 1500); $('pveil').hidden = false; };
+  setTimeout(show, 1800);
+}
+$('pyes').onclick = () => { $('pveil').hidden = true; togglePush(); };
+$('plater').onclick = () => { $('pveil').hidden = true; try { localStorage.setItem('tva-push-later', String(Date.now())); } catch (e) {} };
 
 function parisLocalNow() {
   const p = new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date());
@@ -754,7 +775,7 @@ async function checkScheduled() {
     if (!data.session) { const a = await sb.auth.signInAnonymously(); if (a.error) throw a.error; data = {session: a.data.session}; }
     me = data.session.user.id;
     const pr = await sb.from('personas').select('id,name,handle,kind,color,initials,roles,sort,logo').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
-    await setupRole(); await loadAll(); pushState();
+    await setupRole(); await loadAll(); pushState(); askPush();
     if (screen) enterScreen(false); else if (/^#(m|t)=/.test(location.hash)) routeHash();
     let t = null;
     sb.channel('feed')
