@@ -39,9 +39,9 @@ main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-b
 .rtl{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13.5px;color:#4b5560;background:#f3f6f8;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
 .rtl .rti{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e1e9f1;font-size:13px;flex:none}
 .rtl b{color:var(--ink);cursor:pointer}
-.quote{margin:4px 14px 12px;border:1px solid #c3ccd6;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(16,32,48,.08)}
+.quote{margin:2px 14px 12px;border:1px solid #c3ccd6;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(16,32,48,.08)}
 .quote .qlab{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6b7580;padding:7px 12px 0}
-.quote .hd{padding:10px 12px 4px!important}.quote .av{width:34px;height:34px;font-size:11px}.quote .who b{font-size:14px}.quote .who span{font-size:12px}
+.quote .hd{padding:10px 12px 4px!important}.quote .body,.quote p{font-size:14px}.quote .av{width:34px;height:34px;font-size:11px}.quote .who b{font-size:14px}.quote .who span{font-size:12px}
 .quote .body{padding:2px 12px 10px;font-size:15px}
 .quote img,.quote video{max-height:55vh}
 .quote .gone{padding:12px;color:var(--mute);font-size:14px}
@@ -328,7 +328,6 @@ function matchesTag(p, q) { const re = new RegExp('(^|[^\\p{L}\\p{N}_])#?' + q +
 function card(p) {
   const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
   const c = el('article', 'card post');
-  if (p.repost_of) { const rl = el('div', 'rtl'); rl.append(el('span', 'rti', '🔁')); const tx = el('span'); const nb2 = el('b', '', pe.name); nb2.onclick = () => openMedia(p.persona_id); tx.append(nb2, document.createTextNode(' a republié')); const o = posts.find(x => x.id === p.repost_of); const ope = o && personas[o.persona_id]; if (ope) { const nb3 = el('b', '', ope.name); nb3.onclick = () => openMedia(o.persona_id); tx.append(document.createTextNode(' une publication de '), nb3); } rl.append(tx); c.append(rl); }
   if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
   const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
   const who = el('div', 'who'); const nb = el('b', '', pe.name); who.append(nameLine(nb, pe), el('span', '', [pe.handle, ago(p.shown_at)].filter(Boolean).join(' · ')));
@@ -406,7 +405,7 @@ function appendMedia(c, p) {
 }
 // Publication reprise (republication) : encart de l'original
 function quoteCard(id) {
-  const q = el('div', 'quote'); q.append(el('div', 'qlab', 'Publication d\'origine')); const o = posts.find(x => x.id === id);
+  const q = el('div', 'quote'); const o = posts.find(x => x.id === id);
   if (!o || (isFuture(o) && role !== 'EXCON') || (o.hidden && role !== 'EXCON')) { q.append(el('div', 'gone', 'Publication d\'origine indisponible.')); return q; }
   const pe = personas[o.persona_id] || {name: o.persona_id, color:'#555', initials:'?'};
   const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
