@@ -36,9 +36,11 @@ main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-b
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px}
 .feed{display:grid;gap:22px}
 .post{box-shadow:0 1px 2px rgba(16,32,48,.08),0 4px 14px rgba(16,32,48,.07);border-color:#cfd6de}
-.rtl{display:flex;align-items:center;gap:6px;padding:10px 14px 0;font-size:13px;color:var(--mute);font-weight:600}
+.rtl{display:flex;align-items:center;gap:8px;padding:9px 14px;font-size:13.5px;color:#4b5560;background:#f3f6f8;border-bottom:1px solid var(--line);border-radius:12px 12px 0 0}
+.rtl .rti{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#e1e9f1;font-size:13px;flex:none}
 .rtl b{color:var(--ink);cursor:pointer}
-.quote{margin:2px 14px 12px;border:1px solid #cfd6de;border-radius:12px;overflow:hidden;background:#fff}
+.quote{margin:4px 14px 12px;border:1px solid #c3ccd6;border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(16,32,48,.08)}
+.quote .qlab{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#6b7580;padding:7px 12px 0}
 .quote .hd{padding:10px 12px 4px!important}.quote .av{width:34px;height:34px;font-size:11px}.quote .who b{font-size:14px}.quote .who span{font-size:12px}
 .quote .body{padding:2px 12px 10px;font-size:15px}
 .quote img,.quote video{max-height:55vh}
@@ -71,13 +73,14 @@ main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-b
 .cform{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .cform select{flex:0 1 200px}.cform input{flex:1 1 180px}
 .more{background:none;border:0;color:var(--acc);font:600 13px/1 inherit;cursor:pointer;padding:4px 0;justify-self:start}
-.acts{display:flex;gap:10px;padding:10px 14px 12px}
-.acts button{flex:1;min-height:46px;border:1.5px solid #c3ccd6;background:#fff;color:#33414f;font:700 15px/1 inherit;cursor:pointer;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .15s,color .15s,border-color .15s}
-.acts button .ic{font-size:22px;line-height:1}
-.acts button:active{transform:scale(.94)}
-.acts button.on{background:var(--acc);border-color:var(--acc);color:#fff}.acts button.on.dn{background:var(--bad);border-color:var(--bad)}
+.acts{display:flex;padding:2px 6px 4px;gap:2px}
+.acts button{flex:1;min-height:40px;border:0;background:none;color:#5e6670;font:600 14px/1 inherit;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;transition:background .15s,color .15s}
+.acts button:hover{background:#eef1f4}
+.acts button .ic{font-size:17px;line-height:1;filter:grayscale(1);opacity:.75;transition:filter .15s,opacity .15s}
+.acts button:active{transform:scale(.96)}
+.acts button.on{color:var(--acc)}.acts button.on .ic{filter:none;opacity:1}.acts button.on.dn{color:var(--bad)}
 .acts button.pop .ic{animation:pop .35s ease}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
-.acts.tools{padding-top:0;border-top:0}.acts button.rt{min-height:38px;padding:0 12px;color:var(--acc);border-color:#b9cfe6;background:#f4f8fd;font-size:13px}.acts button.rt .ic{font-size:17px}
+.acts.tools{border-top:1px solid var(--line);padding-top:4px}.acts button.rt{font-size:13px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pin{font-size:12px;color:var(--acc);padding:8px 14px 0}
 .ex{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 10px;font-size:12px;align-items:center}
@@ -185,7 +188,7 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
   </section>
   <aside class="card box">
     <h2>Fil d'actualité de la zone</h2>
-    <p class="hint">Presse et acteurs publics de la région publient ici. Réagissez avec « J'aime » ou « Je n'aime pas ». Touchez un nom pour voir toutes ses publications.</p>
+    <p class="hint">La presse et les acteurs publics de la région publient ici. Réagissez avec « J'aime » ou « Je n'aime pas ». Touchez un nom pour voir toutes ses publications.</p>
     <button class="btn ghost" id="screenbtn" hidden>Mode écran</button>
     <button class="btn ghost" id="install" hidden>Installer l'application</button>
     <button class="btn" id="alerts" hidden>🔔 Recevoir les alertes</button>
@@ -308,6 +311,7 @@ const VERIF = /^(Presse étrangère|Médias nationaux|Parole institutionnelle|Ma
 const nameLine = (nb, pe) => { if (VERIF.test(pe.kind || '')) { const v = el('span', 'verif', '✓'); v.title = 'Compte vérifié'; nb.append(' ', v); } return nb; };
 const publicKind = k => /Médias|Presse/.test(k) ? 'Média' : /Maires/.test(k) ? 'Mairie' : /institutionnelle|officielle/.test(k) ? 'Institution' : /ONG/.test(k) ? 'Organisation' : /Églises/.test(k) ? 'Église' : /Civils/.test(k) ? 'Particulier' : /Forces/.test(k) ? 'Forces armées' : 'Communauté';
 const initials = n => n.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+function plu(n, w) { return k(n) + ' ' + w + (n > 1 ? 's' : ''); }
 function k(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + ' k' : String(n); }
 const isFuture = p => new Date(p.shown_at) > new Date();
 const CITIES = ['TOKMAK','POLOHY','MELITOPOL','BERDIANSK','ORIKHIV','ENERHODAR','KAMIANKA','VASSYLIVKA','CHERNIHIVKA','VESELE','ROZIVKA','MARIUPOL','DNIPRORUDNE','KALMIUSKE','VOLNOVAKHA','ANDRIYIVKA','MYKHAILIVKA','ZAPORIZHZHIA'];
@@ -324,7 +328,7 @@ function matchesTag(p, q) { const re = new RegExp('(^|[^\\p{L}\\p{N}_])#?' + q +
 function card(p) {
   const pe = personas[p.persona_id] || {name: p.persona_id, color:'#555', initials:'?'};
   const c = el('article', 'card post');
-  if (p.repost_of) { const rl = el('div', 'rtl', '🔁 '); const nb2 = el('b', '', pe.name); nb2.onclick = () => openMedia(p.persona_id); rl.append(nb2, document.createTextNode(' a republié')); c.append(rl); }
+  if (p.repost_of) { const rl = el('div', 'rtl'); rl.append(el('span', 'rti', '🔁')); const tx = el('span'); const nb2 = el('b', '', pe.name); nb2.onclick = () => openMedia(p.persona_id); tx.append(nb2, document.createTextNode(' a republié')); const o = posts.find(x => x.id === p.repost_of); const ope = o && personas[o.persona_id]; if (ope) { const nb3 = el('b', '', ope.name); nb3.onclick = () => openMedia(o.persona_id); tx.append(document.createTextNode(' une publication de '), nb3); } rl.append(tx); c.append(rl); }
   if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
   const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
   const who = el('div', 'who'); const nb = el('b', '', pe.name); who.append(nameLine(nb, pe), el('span', '', [pe.handle, ago(p.shown_at)].filter(Boolean).join(' · ')));
@@ -358,7 +362,7 @@ function card(p) {
   const names = pl.slice(0, 2).map(x => (personas[x.persona_id] || {name: x.persona_id}).name);
   const lead = names.length ? names : (p.sim_label ? [p.sim_label] : []);
   const left = lead.length && L > lead.length ? '👍 ' + lead.join(', ') + ' et ' + k(L - lead.length) + (L - lead.length > 1 ? ' autres' : ' autre') : lead.length ? '👍 ' + lead.join(' et ') : '👍 ' + k(L);
-  const right = [D ? '👎 ' + k(D) : '', nc ? k(nc) + (nc > 1 ? ' commentaires' : ' commentaire') : '', (p.sim_shares || 0) + nrt ? k((p.sim_shares || 0) + nrt) + ' partages' : ''].filter(Boolean).join(' · ');
+  const right = [D ? '👎 ' + k(D) : '', nc ? plu(nc, 'commentaire') : '', (p.sim_shares || 0) + nrt ? plu((p.sim_shares || 0) + nrt, 'partage') : ''].filter(Boolean).join(' · ');
   c.append(el('div', 'ipl', 'Exercice – propriété intellectuelle EDGT')); st.append(el('span', '', left), el('span', '', right)); c.append(st);
   if (role === 'EXCON') { const rl = el('div', 'real'); const rc = real.filter(x => !x.hidden).length; rl.append(el('b', '', 'Réactions réelles des joueurs : '), document.createTextNode('👍 ' + s.likes + ' · 👎 ' + s.dislikes + ' · solde ' + (s.likes - s.dislikes >= 0 ? '+' : '') + (s.likes - s.dislikes) + ' · 💬 ' + rc)); c.append(rl); }
   if (list.length || real.length) {
@@ -402,7 +406,7 @@ function appendMedia(c, p) {
 }
 // Publication reprise (republication) : encart de l'original
 function quoteCard(id) {
-  const q = el('div', 'quote'); const o = posts.find(x => x.id === id);
+  const q = el('div', 'quote'); q.append(el('div', 'qlab', 'Publication d\'origine')); const o = posts.find(x => x.id === id);
   if (!o || (isFuture(o) && role !== 'EXCON') || (o.hidden && role !== 'EXCON')) { q.append(el('div', 'gone', 'Publication d\'origine indisponible.')); return q; }
   const pe = personas[o.persona_id] || {name: o.persona_id, color:'#555', initials:'?'};
   const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
@@ -504,7 +508,7 @@ function renderBilan(f) {
     const so = s.likes - s.dislikes;
     tr.append(c1, el('td', '', meta[p.id] || ''), el('td', 'n', String(s.likes)), el('td', 'n', String(s.dislikes)), el('td', 'n', (so > 0 ? '+' : '') + so), el('td', 'n', String((coms[p.id] || []).filter(x => !x.hidden).length))); tb.append(tr); });
   const w = el('div', 'bilwrap'); w.append(tb);
-  bx.append(el('p', 'msg', list.length + ' publications diffusées · 👍 ' + tl + ' · 👎 ' + td), w);
+  bx.append(el('p', 'msg', list.length + (list.length > 1 ? ' publications diffusées' : ' publication diffusée') + ' · 👍 ' + tl + ' · 👎 ' + td), w);
   const ex = el('button', 'btn ghost', 'Exporter la base (fichier JSON)'); ex.onclick = exportDb; bx.append(ex);
   f.append(bx);
 }
@@ -518,18 +522,18 @@ async function renderDroits(f) {
     const inp = el('input'); inp.type = 'text'; inp.placeholder = 'Nouveau code (6 caractères au moins)'; inp.autocomplete = 'off';
     const sc = el('button', 'btn sm', 'Changer le code'); const rv = el('button', 'btn ghost sm', r.role === 'EXCON' ? 'Déconnecter les autres appareils EXCON' : 'Déconnecter les appareils'); const m = el('span', 'msg');
     sc.onclick = async () => { const v = inp.value.trim(); if (v.length < 6) { m.textContent = '6 caractères au moins.'; return; } const x = await sb.rpc('set_role_code', {p_role: r.role, p_code: v}); m.textContent = x.data ? 'Code changé. Transmettez-le de vive voix.' : 'Refusé (code déjà pris par un autre rôle ?).'; if (x.data) inp.value = ''; };
-    rv.onclick = async () => { if (!confirm('Retirer le droit de publier à ' + (r.role === 'EXCON' ? 'tous les autres appareils EXCON' : 'tous les appareils ' + r.role) + ' ?')) return; const x = await sb.rpc('revoke_role', {p_role: r.role}); m.textContent = x.error ? 'Échec : ' + x.error.message : x.data + ' appareil(s) déconnecté(s).'; renderDroits2(); };
+    rv.onclick = async () => { if (!confirm('Retirer le droit de publier à ' + (r.role === 'EXCON' ? 'tous les autres appareils EXCON' : 'tous les appareils ' + r.role) + ' ?')) return; const x = await sb.rpc('revoke_role', {p_role: r.role}); m.textContent = x.error ? 'Échec : ' + x.error.message : x.data + (x.data > 1 ? ' appareils déconnectés.' : ' appareil déconnecté.'); renderDroits2(); };
     const row = el('div', 'row2'); row.append(inp, sc, rv); b.append(row, m); bx.append(b); });
   f.append(bx);
   const px = el('div', 'card box'); px.append(el('h2', '', 'Personnages par rôle'));
-  px.append(el('p', 'hint', 'Cochez les personnages que chaque cellule peut utiliser (publier, commenter, republier). L\'EXCON peut toujours tous les utiliser. Effet immédiat, après rechargement de l\'appli chez les G10.'));
-  const tb = el('table', 'dr'); const hr = el('tr'); hr.append(el('th', '', 'Personnage'), el('th', 'c', 'G10 AZUR'), el('th', 'c', 'G10 BK')); tb.append(hr);
+  px.append(el('p', 'hint', 'Cochez les personnages que chaque cellule peut utiliser (publier, commenter, faire réagir, republier). Les publications déjà en ligne restent visibles, même pour un personnage décoché. Effet après rechargement de l\'appli.'));
+  const tb = el('table', 'dr'); const hr = el('tr'); hr.append(el('th', '', 'Personnage'), el('th', 'c', 'EXCON'), el('th', 'c', 'G10 AZUR'), el('th', 'c', 'G10 BK')); tb.append(hr);
   let kind = null;
   Object.values(personas).sort((a, b) => a.sort - b.sort).forEach(pe => {
-    if (pe.kind !== kind) { kind = pe.kind; const kr = el('tr', 'drk'); const td = el('td', '', kind || 'Autres'); td.colSpan = 3; kr.append(td); tb.append(kr); }
+    if (pe.kind !== kind) { kind = pe.kind; const kr = el('tr', 'drk'); const td = el('td', '', kind || 'Autres'); td.colSpan = 4; kr.append(td); tb.append(kr); }
     const tr = el('tr'); tr.append(el('td', '', pe.name));
-    ['G10 AZUR', 'G10 BK'].forEach(rl => { const td = el('td', 'c'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = (pe.roles || []).includes(rl); cb.setAttribute('aria-label', pe.name + ' · ' + rl);
-      cb.onchange = async () => { const set = new Set(pe.roles || ['EXCON']); set.add('EXCON'); cb.checked ? set.add(rl) : set.delete(rl); const roles = [...set]; const x = await sb.from('personas').update({roles}).eq('id', pe.id); if (x.error) { cb.checked = !cb.checked; alert('Échec : ' + x.error.message); } else pe.roles = roles; };
+    ['EXCON', 'G10 AZUR', 'G10 BK'].forEach(rl => { const td = el('td', 'c'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = (pe.roles || []).includes(rl); cb.setAttribute('aria-label', pe.name + ' · ' + rl);
+      cb.onchange = async () => { const set = new Set(pe.roles || []); cb.checked ? set.add(rl) : set.delete(rl); const roles = [...set]; const x = await sb.from('personas').update({roles}).eq('id', pe.id); if (x.error) { cb.checked = !cb.checked; alert('Échec : ' + x.error.message); } else pe.roles = roles; };
       td.append(cb); tr.append(td); });
     tb.append(tr); });
   const w = el('div', 'bilwrap'); w.append(tb); px.append(w); f.append(px);
@@ -559,7 +563,7 @@ function bigCard(p) {
   } else c.classList.add('nomedia');
   const s = scores[p.id] || {likes:0, dislikes:0}; const L = s.likes + (p.sim_likes || 0), D = s.dislikes + (p.sim_dislikes || 0);
   const nc = Math.max(p.sim_comments || 0, (p.sim_comment_list || []).length) + (coms[p.id] || []).filter(x => !x.hidden).length;
-  const st = el('div', 'stats'); st.append(el('span', '', p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + k(L - 1) + ' autres' : '👍 ' + k(L)), el('span', '', [D ? '👎 ' + k(D) : '', nc ? k(nc) + ' commentaires' : '', p.sim_shares ? k(p.sim_shares) + ' partages' : ''].filter(Boolean).join(' · ')));
+  const st = el('div', 'stats'); st.append(el('span', '', p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + plu(L - 1, 'autre') : '👍 ' + k(L)), el('span', '', [D ? '👎 ' + k(D) : '', nc ? plu(nc, 'commentaire') : '', p.sim_shares ? plu(p.sim_shares, 'partage') : ''].filter(Boolean).join(' · ')));
   c.append(st); return c;
 }
 function renderScreen() {
@@ -691,7 +695,7 @@ async function setupRole() {
   $('codebox').hidden = !!role || location.hash !== '#publier';
   if (!role) return;
   const sel = $('persona'); sel.textContent = '';
-  const grp = {}; Object.values(personas).sort((a, b) => a.sort - b.sort).filter(p => role === 'EXCON' || p.roles.includes(role)).forEach(p => { const k = p.kind || 'Autres'; if (!grp[k]) { grp[k] = document.createElement('optgroup'); grp[k].label = k; sel.append(grp[k]); } const o = el('option', '', p.name); o.value = p.id; grp[k].append(o); });
+  const grp = {}; Object.values(personas).sort((a, b) => a.sort - b.sort).filter(p => (p.roles || []).includes(role)).forEach(p => { const k = p.kind || 'Autres'; if (!grp[k]) { grp[k] = document.createElement('optgroup'); grp[k].label = k; sel.append(grp[k]); } const o = el('option', '', p.name); o.value = p.id; grp[k].append(o); });
   $('when').value = parisLocalNow();
   if (role !== 'EXCON') return;
   const ps = await sb.from('presets').select('*').order('day'); presets = {}; const ps2 = $('preset'); ps2.length = 1;
