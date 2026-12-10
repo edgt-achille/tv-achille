@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>TV ACHILLE</title>
+<meta name="description" content="Le fil d'actualité de la zone : presse, mairies, associations et habitants, en direct.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TV ACHILLE">
+<meta property="og:title" content="TV ACHILLE · le fil d'actualité de la zone">
+<meta property="og:description" content="Presse, mairies, associations et habitants, en direct. Sans compte, gratuit.">
+<meta property="og:url" content="https://edgt-achille.github.io/tv-achille/">
+<meta property="og:image" content="https://edgt-achille.github.io/tv-achille/icon-512.png">
+<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b2545">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=3">
@@ -147,6 +156,11 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
 .sbar .row{flex-wrap:nowrap;gap:6px}.sbar .row>*{flex:0 0 auto}
 .dots{display:flex;gap:5px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
 .sbar .ipl{padding:0}
+body.needcode::before{content:'';position:fixed;inset:0;background:rgba(5,12,24,.72);z-index:24}
+body.needcode #codebox{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:25;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+body.needcode #codebox h3{margin:0 0 8px;font-size:18px}
+body.needcode #codebox input{font-size:18px}
+.edlink{background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer;margin-left:10px}
 #veil,#pveil{position:fixed;inset:0;z-index:20;background:rgba(5,12,24,.72);display:grid;place-items:end center;padding:16px}
 #veil .card,#pveil .card{max-width:420px;width:100%;padding:20px;display:grid;gap:12px;justify-items:center;text-align:center;margin-bottom:env(safe-area-inset-bottom)}
 #veil img,#pveil img{width:96px;height:96px}
@@ -194,13 +208,15 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
     <button class="btn" id="alerts" hidden>🔔 Recevoir les alertes</button>
     <p class="hint" id="alertmsg"></p>
     <div id="codebox" hidden>
+      <h3>Accès éditeurs</h3>
       <label>Code de publication<input id="code" autocomplete="off" autocapitalize="off"></label>
       <button class="btn" id="claim" style="margin-top:8px">Valider</button>
       <p class="msg" id="codemsg"></p>
+      <button class="btn ghost" id="codeclose" style="margin-top:6px">Fermer</button>
     </div>
   </aside>
 </main>
-<footer><span class="ipl">Exercice – propriété intellectuelle EDGT</span></footer>
+<footer><span class="ipl">Exercice – propriété intellectuelle EDGT</span><button class="edlink" id="edlink">Accès éditeurs</button></footer>
 <div id="veil" hidden>
   <div class="card">
     <img src="icon-192.png?v=3" alt="">
@@ -247,7 +263,7 @@ $('vlater').onclick = () => { $('veil').hidden = true; try { localStorage.setIte
 if (!standalone) {
   if (ios) { $('install').hidden = false; $('install').onclick = () => { $('veil').hidden = false; }; }
   let later = null; try { later = localStorage.getItem('tva-install-later'); } catch (e) {}
-  if (!(later && Date.now() - Number(later) < 12 * 3600e3) && location.hash !== '#ecran') setTimeout(() => {
+  if (!(later && Date.now() - Number(later) < 12 * 3600e3) && location.hash !== '#ecran' && location.hash !== '#publier') setTimeout(() => {
     if (ios) $('vios').hidden = false; else if (!deferred) $('vother').hidden = false;
     $('veil').hidden = false;
   }, 900);
@@ -289,7 +305,7 @@ async function askPush() {
   let later = null; try { later = localStorage.getItem('tva-push-later'); } catch (e) {}
   if (later && Date.now() - Number(later) < 12 * 3600e3) return;
   if (await pushSub()) return;
-  const show = () => { if (!$('veil').hidden) return setTimeout(show, 1500); $('pveil').hidden = false; };
+  const show = () => { if (!$('veil').hidden || document.body.classList.contains('needcode')) return setTimeout(show, 1500); if (Notification.permission === 'default' || true) $('pveil').hidden = false; };
   setTimeout(show, 1800);
 }
 $('pyes').onclick = () => { $('pveil').hidden = true; togglePush(); };
@@ -715,7 +731,8 @@ async function setupRole() {
   const r = await sb.rpc('my_role'); role = r.data || null;
   $('role').hidden = !role; $('role').textContent = role === 'EXCON' ? 'EXCON · G10 CORPS' : (role || '');
   $('composer').hidden = !role; $('simbox').hidden = role !== 'EXCON'; $('tabs').hidden = role !== 'EXCON';
-  $('codebox').hidden = !!role || location.hash !== '#publier';
+  showCode();
+  $('edlink').hidden = !!role;
   if (!role) return;
   const sel = $('persona'); sel.textContent = '';
   const grp = {}; Object.values(personas).sort((a, b) => a.sort - b.sort).filter(p => (p.roles || []).includes(role)).forEach(p => { const k = p.kind || 'Autres'; if (!grp[k]) { grp[k] = document.createElement('optgroup'); grp[k].label = k; sel.append(grp[k]); } const o = el('option', '', p.name); o.value = p.id; grp[k].append(o); });
@@ -731,8 +748,13 @@ $('claim').onclick = async () => {
   const r = await sb.rpc('claim_role', {p_code: $('code').value.trim()});
   if (r.error || !r.data) { $('codemsg').textContent = 'Code non reconnu.'; $('codemsg').className = 'msg err'; return; }
   history.replaceState(null, '', location.pathname); await setupRole(); await loadAll();
+  if (!standalone) { let later = null; try { later = localStorage.getItem('tva-install-later'); } catch (e) {} if (!(later && Date.now() - Number(later) < 12 * 3600e3)) { if (ios) $('vios').hidden = false; else if (deferred) $('vinstall').hidden = false; else $('vother').hidden = false; $('veil').hidden = false; } }
 };
-addEventListener('hashchange', () => { if (!role) $('codebox').hidden = location.hash !== '#publier'; });
+function showCode() { const on = !role && location.hash === '#publier'; $('codebox').hidden = !on; document.body.classList.toggle('needcode', on); if (on) { $('veil').hidden = true; setTimeout(() => $('code').focus(), 300); } }
+addEventListener('hashchange', showCode);
+$('edlink').onclick = () => { location.hash = '#publier'; showCode(); };
+$('codeclose').onclick = () => { history.replaceState(null, '', location.pathname); showCode(); };
+$('code').addEventListener('keydown', e => { if (e.key === 'Enter') $('claim').click(); });
 
 $('send').onclick = async () => {
   const body = $('text').value.trim(); if (!body) { $('cmsg').textContent = 'Le texte est vide.'; return; }
