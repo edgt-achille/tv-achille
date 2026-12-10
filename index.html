@@ -280,9 +280,12 @@ async function togglePush() {
   } catch (e) { $('alertmsg').textContent = 'Échec : ' + (e.message || e); }
 }
 $('bell').onclick = togglePush; $('alerts').onclick = togglePush;
+// Pastille sur l'icône : effacée dès que l'appli est ouverte ou revient au premier plan
+function clearBadge() { try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.getNotifications()).then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
+clearBadge(); document.addEventListener('visibilitychange', () => { if (!document.hidden) clearBadge(); });
 // Proposition d'alertes : dès que le téléphone peut les recevoir (appli installée sur iPhone), une fois toutes les 12 h tant qu'elles ne sont pas activées
 async function askPush() {
-  if (!pushOk || Notification.permission !== 'default' || (isIOS && !inApp)) return;
+  if (!pushOk || Notification.permission === 'denied' || (isIOS && !inApp)) return;
   let later = null; try { later = localStorage.getItem('tva-push-later'); } catch (e) {}
   if (later && Date.now() - Number(later) < 12 * 3600e3) return;
   if (await pushSub()) return;
