@@ -14,6 +14,8 @@
 <meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#0b2545">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://mxhrktkdxfpxaohetshe.supabase.co; media-src 'self' blob: https://mxhrktkdxfpxaohetshe.supabase.co; connect-src 'self' https://mxhrktkdxfpxaohetshe.supabase.co wss://mxhrktkdxfpxaohetshe.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png?v=3">
 <link rel="apple-touch-icon" href="icon-180.png?v=3">
@@ -238,8 +240,10 @@ body.needcode #codebox input{font-size:18px}
   </div>
 </div>
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" integrity="sha384-GFr3yTh5lJznCbZfpTtXnwboFsxqtTQoeTZCRHhE0579KrRmlCzen5AA8ohaB5ug" crossorigin="anonymous"></script>
 <script>
+function errTxt(e) { const m = (e && e.message) || ''; return /row-level security|violates row/.test(m) ? 'refusé (publications des G10 suspendues par le G10 CORPS, ou compte non autorisé).' : m; }
+
 {
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -419,7 +423,7 @@ function card(p) {
     const fm = el('div', 'cform'); const ps = $('persona').cloneNode(true); ps.removeAttribute('id'); ps.setAttribute('aria-label', 'Commenter en tant que');
     const inp = el('input'); inp.placeholder = 'Commenter en tant que ce personnage'; inp.maxLength = 1000; inp.setAttribute('aria-label', 'Commentaire');
     const sbt = el('button', 'btn sm', 'Commenter');
-    sbt.onclick = async () => { const body = inp.value.trim(); if (!body) return; sbt.disabled = true; const r2 = await sb.from('comments').insert({post_id: p.id, persona_id: ps.value, body}); sbt.disabled = false; if (r2.error) { inp.value = 'Échec : ' + r2.error.message; return; } openComs[p.id] = true; loadAll(); };
+    sbt.onclick = async () => { const body = inp.value.trim(); if (!body) return; sbt.disabled = true; const r2 = await sb.from('comments').insert({post_id: p.id, persona_id: ps.value, body}); sbt.disabled = false; if (r2.error) { inp.value = 'Échec : ' + errTxt(r2.error); return; } openComs[p.id] = true; loadAll(); };
     fm.append(ps, inp, sbt); c.append(fm);
   }
   if (role === 'EXCON') { const eb = el('button', 'btn ghost sm', 'Modifier les réactions préparées'); eb.style.margin = '8px 14px 0'; eb.onclick = () => editSim(p, eb); c.insertBefore(eb, st); }
@@ -462,7 +466,7 @@ function personaReactForm(p, c, acts) {
   const upd = () => { const x = cur(); msg.textContent = x ? (x.value === 1 ? 'Ce personnage aime déjà.' : 'Ce personnage n\'aime déjà pas.') : ''; };
   ps.onchange = upd;
   const go = async v => { msg.textContent = '…'; const r = v ? await sb.from('persona_reactions').upsert({post_id: p.id, persona_id: ps.value, value: v, author_role: role}) : await sb.from('persona_reactions').delete().eq('post_id', p.id).eq('persona_id', ps.value);
-    if (r.error) { msg.textContent = 'Échec : ' + r.error.message; return; } fm.remove(); loadAll(); };
+    if (r.error) { msg.textContent = 'Échec : ' + errTxt(r.error); return; } fm.remove(); loadAll(); };
   const b1 = el('button', 'btn sm', "👍 J'aime"); b1.onclick = () => go(1);
   const b2 = el('button', 'btn ghost sm', "👎 Je n'aime pas"); b2.onclick = () => go(-1);
   const b3 = el('button', 'btn ghost sm', 'Retirer'); b3.onclick = () => go(0);
@@ -482,7 +486,7 @@ function repostForm(p, c, acts) {
   no.onclick = () => fm.remove();
   ok.onclick = async () => { ok.disabled = true; msg.textContent = 'Publication…';
     const r = await sb.from('posts').insert({persona_id: ps.value, body: ta.value.trim(), repost_of: p.id, shown_at: parisToISO(when.value || parisLocalNow())});
-    ok.disabled = false; if (r.error) { msg.textContent = 'Échec : ' + r.error.message; return; } fm.remove(); loadAll(); };
+    ok.disabled = false; if (r.error) { msg.textContent = 'Échec : ' + errTxt(r.error); return; } fm.remove(); loadAll(); };
   fm.append(row, ta, r2); acts.after(fm); ta.focus({preventScroll:true});
 }
 const published = () => posts.filter(p => !isFuture(p) && !p.hidden);
@@ -555,13 +559,20 @@ function renderBilan(f) {
 async function renderDroits(f) {
   const bx = el('div', 'card box'); bx.append(el('h2', '', 'Droits de publication'));
   bx.append(el('p', 'hint', 'Changer un code empêche toute nouvelle connexion avec l\'ancien. « Déconnecter » retire le droit de publier aux appareils déjà connectés : ils devront saisir le nouveau code. Votre propre appareil EXCON n\'est jamais déconnecté.'));
+  const st = await sb.rpc('security_status'); const s0 = (st.data || [])[0];
+  if (s0) { const pb = el('div', 'rolebox'); const paused = !!s0.paused;
+    pb.append(el('b', '', paused ? '⏸ Publications des G10 en pause' : 'Publications des G10 ouvertes'));
+    pb.append(el('p', 'hint', 'La pause gèle d\'un coup les publications, commentaires et réactions des G10 AZUR et BK (en cas de dérapage ou de code compromis). Les spectateurs ne voient aucune différence. Essais de code sur 24 h : ' + s0.ok_24h + ' réussis, ' + s0.failed_24h + ' refusés.'));
+    const tg = el('button', paused ? 'btn sm' : 'btn ghost sm', paused ? 'Rouvrir les publications des G10' : 'Mettre les G10 en pause'); const pm = el('span', 'msg');
+    tg.onclick = async () => { const x = await sb.rpc('set_g10_pause', {p: !paused}); pm.textContent = x.error ? 'Échec : ' + errTxt(x.error) : (x.data ? 'G10 en pause.' : 'Publications des G10 rouvertes.'); renderDroits2(); };
+    const r0 = el('div', 'row2'); r0.append(tg); pb.append(r0, pm); bx.append(pb); }
   const ra = await sb.rpc('roles_admin'); const rows = ra.data || [];
   if (ra.error) bx.append(el('p', 'msg err', 'Fonction non installée dans la base : ' + ra.error.message));
   rows.forEach(r => { const b = el('div', 'rolebox'); b.append(el('b', '', r.role + ' · ' + r.devices + (r.devices > 1 ? ' appareils connectés' : ' appareil connecté') + (r.has_code ? '' : ' · aucun code')));
-    const inp = el('input'); inp.type = 'text'; inp.placeholder = 'Nouveau code (6 caractères au moins)'; inp.autocomplete = 'off';
+    const inp = el('input'); inp.type = 'text'; inp.placeholder = 'Nouveau code (8 caractères au moins)'; inp.autocomplete = 'off';
     const sc = el('button', 'btn sm', 'Changer le code'); const rv = el('button', 'btn ghost sm', r.role === 'EXCON' ? 'Déconnecter les autres appareils EXCON' : 'Déconnecter les appareils'); const m = el('span', 'msg');
-    sc.onclick = async () => { const v = inp.value.trim(); if (v.length < 6) { m.textContent = '6 caractères au moins.'; return; } const x = await sb.rpc('set_role_code', {p_role: r.role, p_code: v}); m.textContent = x.data ? 'Code changé. Transmettez-le de vive voix.' : 'Refusé (code déjà pris par un autre rôle ?).'; if (x.data) inp.value = ''; };
-    rv.onclick = async () => { if (!confirm('Retirer le droit de publier à ' + (r.role === 'EXCON' ? 'tous les autres appareils EXCON' : 'tous les appareils ' + r.role) + ' ?')) return; const x = await sb.rpc('revoke_role', {p_role: r.role}); m.textContent = x.error ? 'Échec : ' + x.error.message : x.data + (x.data > 1 ? ' appareils déconnectés.' : ' appareil déconnecté.'); renderDroits2(); };
+    sc.onclick = async () => { const v = inp.value.trim(); if (v.length < 8) { m.textContent = '8 caractères au moins.'; return; } const x = await sb.rpc('set_role_code', {p_role: r.role, p_code: v}); m.textContent = x.data ? 'Code changé. Transmettez-le de vive voix.' : 'Refusé (code déjà pris par un autre rôle ?).'; if (x.data) inp.value = ''; };
+    rv.onclick = async () => { if (!confirm('Retirer le droit de publier à ' + (r.role === 'EXCON' ? 'tous les autres appareils EXCON' : 'tous les appareils ' + r.role) + ' ?')) return; const x = await sb.rpc('revoke_role', {p_role: r.role}); m.textContent = x.error ? 'Échec : ' + errTxt(x.error) : x.data + (x.data > 1 ? ' appareils déconnectés.' : ' appareil déconnecté.'); renderDroits2(); };
     const row = el('div', 'row2'); row.append(inp, sc, rv); b.append(row, m); bx.append(b); });
   f.append(bx);
   const px = el('div', 'card box'); px.append(el('h2', '', 'Personnages par rôle'));
@@ -580,7 +591,7 @@ async function renderDroits(f) {
 function renderDroits2() { if (view === 'dro') render(); }
 async function exportDb() {
   const tabs = ['personas', 'posts', 'comments', 'persona_reactions', 'post_scores', 'post_meta', 'post_authors', 'presets']; const out = {exported_at: new Date().toISOString()};
-  for (const t of tabs) { const r = await sb.from(t).select('*').limit(5000); out[t] = r.error ? {error: r.error.message} : r.data; }
+  for (const t of tabs) { const r = await sb.from(t).select('*').limit(5000); out[t] = r.error ? {error: errTxt(r.error)} : r.data; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], {type: 'application/json'}));
   a.download = 'TV-ACHILLE_sauvegarde_' + parisLocalNow().replace(/[-:T]/g, '').slice(0, 12) + '.json'; document.body.append(a); a.click(); a.remove();
 }
@@ -691,7 +702,7 @@ async function uploadMedia(file) {
 function editPost(p, c) {
   const box = el('div', 'card box'); box.append(el('h2', '', 'Modifier la publication'));
   const row = el('div', 'row');
-  const lp = el('label', '', 'Compte'); const ps = $('persona').cloneNode(true); ps.removeAttribute('id'); ps.value = p.persona_id; lp.append(ps);
+  const lp = el('label', '', 'Compte'); const ps = $('persona').cloneNode(true); ps.removeAttribute('id'); ps.value = p.persona_id; if (ps.value !== p.persona_id && personas[p.persona_id]) { const o = el('option', '', personas[p.persona_id].name); o.value = p.persona_id; ps.prepend(o); ps.value = p.persona_id; } lp.append(ps);
   const lw = el('label', '', 'Date et heure affichées (Paris)'); const wi = el('input'); wi.type = 'datetime-local'; wi.value = toParisLocal(p.shown_at); lw.append(wi);
   row.append(lp, lw);
   const lt = el('label', '', 'Texte'); const ta = el('textarea'); ta.maxLength = 3000; ta.value = p.body; lt.append(ta);
@@ -721,7 +732,7 @@ function editPost(p, c) {
   del.onclick = async () => {
     if (!armed) { armed = true; del.textContent = 'Confirmer la suppression'; msg.textContent = 'Suppression définitive : touchez à nouveau pour confirmer.'; msg.className = 'msg err'; return; }
     await sb.from('reactions').delete().eq('post_id', p.id); await sb.from('comments').delete().eq('post_id', p.id); await sb.from('post_meta').delete().eq('post_id', p.id);
-    const r = await sb.from('posts').delete().eq('id', p.id); if (r.error) { msg.textContent = 'Échec : ' + r.error.message; return; } loadAll();
+    const r = await sb.from('posts').delete().eq('id', p.id); if (r.error) { msg.textContent = 'Échec : ' + errTxt(r.error); return; } loadAll();
   };
   box.append(row, lt, lf, lpod, rm, bar); c.replaceWith(box); ta.focus({preventScroll:true});
 }
@@ -746,7 +757,7 @@ $('preset').onchange = () => { const x = presets[$('preset').value] || {};
 
 $('claim').onclick = async () => {
   const r = await sb.rpc('claim_role', {p_code: $('code').value.trim()});
-  if (r.error || !r.data) { $('codemsg').textContent = 'Code non reconnu.'; $('codemsg').className = 'msg err'; return; }
+  if (r.error || !r.data) { $('codemsg').textContent = r.error && /trop_d_essais/.test(r.error.message) ? 'Trop d\'essais. Réessayez dans une heure.' : 'Code non reconnu.'; $('codemsg').className = 'msg err'; return; }
   history.replaceState(null, '', location.pathname); await setupRole(); await loadAll();
   if (!standalone) { let later = null; try { later = localStorage.getItem('tva-install-later'); } catch (e) {} if (!(later && Date.now() - Number(later) < 12 * 3600e3)) { if (ios) $('vios').hidden = false; else if (deferred) $('vinstall').hidden = false; else $('vother').hidden = false; $('veil').hidden = false; } }
 };
