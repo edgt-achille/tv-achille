@@ -158,6 +158,33 @@ body.screen #feed{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px
 .sbar .row{flex-wrap:nowrap;gap:6px}.sbar .row>*{flex:0 0 auto}
 .dots{display:flex;gap:5px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
 .sbar .ipl{padding:0}
+/* Mode TV EXCON : grand écran, publication en grand + colonne audience */
+body.tv header{display:none}
+body.tv main{padding:14px 18px}
+.tvwrap{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,22vw,380px);gap:14px}
+.tvwrap .big{min-height:0}
+.tvside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tvclock{font-size:clamp(14px,1.2vw,20px);color:var(--mute)}
+.tvaud .tvnum{display:flex;align-items:baseline;gap:10px}.tvaud .tvnum b{font-size:clamp(40px,4.5vw,72px);line-height:1;color:var(--acc)}.tvaud .tvnum span{font-size:clamp(14px,1.2vw,20px)}
+.tvaud .tvsub{font-size:clamp(12px,1vw,16px);color:var(--mute);margin-top:6px}
+.tvside h3{margin:6px 0 0;font-size:clamp(14px,1.1vw,18px)}
+.tvlist{display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.tvit{padding:8px 10px;border-radius:8px;border:1px solid var(--line);cursor:pointer}.tvit.on{border-color:var(--acc);background:rgba(10,102,194,.08)}
+.tvqr{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}.tvqr img{width:clamp(96px,8vw,150px);height:auto;background:#fff;border-radius:8px;padding:4px;flex:none}.tvqr b{display:block;font-size:clamp(14px,1.1vw,19px)}.tvqr span{font-size:clamp(11px,.85vw,14px);color:var(--mute)}
+#tvtick{display:none}
+body.tv #tvtick{display:flex;flex:none;align-items:stretch;background:var(--brand);color:#fff;font-size:clamp(16px,1.4vw,24px);overflow:hidden;height:clamp(36px,3vw,52px)}
+#tvtick .lab{flex:none;display:flex;align-items:center;gap:8px;background:var(--bad);font-weight:800;letter-spacing:.06em;padding:0 16px}
+#tvtick .lab i{width:10px;height:10px;border-radius:50%;background:#fff;animation:tvblink 1.2s infinite}
+#tvtick.fresh .lab{animation:tvflash .8s 6}
+#tvtick .run{flex:1;overflow:hidden;display:flex;align-items:center;white-space:nowrap}
+#tvtick .run span{display:inline-block;padding-left:100%;animation:tvrun linear infinite}
+@keyframes tvrun{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes tvblink{50%{opacity:.2}}
+@keyframes tvflash{50%{background:#fff;color:var(--bad)}}
+.pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#fff4d6;border:1px solid #f0c75e;color:#3d2e00;font-size:15px}
+.pbar b{flex:1 1 200px}.pbar .btn{flex:none}.pbar .x{background:none;border:0;font-size:20px;cursor:pointer;color:inherit;flex:none}
+body.screen .pbar{display:none!important}
+.tvit b{display:block;font-size:clamp(13px,1vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvit span{font-size:clamp(11px,.9vw,14px);color:var(--mute)}
 body.needcode::before{content:'';position:fixed;inset:0;background:rgba(5,12,24,.72);z-index:24}
 body.needcode #codebox{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:25;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 body.needcode #codebox h3{margin:0 0 8px;font-size:18px}
@@ -198,7 +225,8 @@ body.needcode #codebox input{font-size:18px}
       <div class="row"><span class="msg" id="cmsg"></span><button class="btn" id="send" style="flex:0 0 auto">Publier</button></div>
       <p class="hint">Une heure future programme la publication : elle n'apparaît aux joueurs qu'à cette heure.</p>
     </details>
-    <div class="tabs" id="tabs" hidden><button class="btn sm" id="tfeed">Fil</button><button class="btn ghost sm" id="tnext">À venir</button><button class="btn ghost sm" id="tbil">Bilan</button><button class="btn ghost sm" id="tdro">Droits</button></div>
+    <div class="tabs" id="tabs" hidden><button class="btn sm" id="tfeed">Fil</button><button class="btn ghost sm" id="tnext">À venir</button><button class="btn ghost sm" id="tbil">Bilan</button><button class="btn ghost sm" id="tdro">Droits</button><button class="btn ghost sm" id="ttv">📺 Mode TV</button></div>
+    <div class="pbar" id="pbar" hidden></div>
     <button class="btn new" id="newbtn">Nouvelles publications</button>
     <div class="feed" id="feed"><p class="msg" id="status">Chargement du fil…</p></div>
   </section>
@@ -230,6 +258,7 @@ body.needcode #codebox input{font-size:18px}
     <button class="btn ghost" id="vlater">Plus tard</button>
   </div>
 </div>
+<div id="tvtick"><div class="lab"><i></i><span>EN DIRECT</span></div><div class="run"><span id="tvrun"></span></div></div>
 <div id="pveil" hidden>
   <div class="card">
     <div style="font-size:52px;line-height:1">🔔</div>
@@ -254,7 +283,7 @@ const MAXMEDIA = 15 * 1024 * 1024;
 let presets = {}, meta = {}, coms = {}, openComs = {}, preac = {};
 let me = null, role = null, personas = {}, posts = [], scores = {}, mine = {}, authors = {}, newest = null;
 let view = 'feed', mediaId = null, tagQ = null;
-let screen = false, sScroll = null, sIdx = 0, sTimer = null, sPaused = false, sTop = null, sNewUntil = 0;
+let screen = false, tv = false, aud = null, audTimer = null, clockTimer = null, sScroll = null, sIdx = 0, sTimer = null, sPaused = false, sTop = null, sNewUntil = 0;
 
 // Installation : encart à la première ouverture, bouton dans le panneau ensuite
 let deferred = null;
@@ -267,7 +296,7 @@ $('vlater').onclick = () => { $('veil').hidden = true; try { localStorage.setIte
 if (!standalone) {
   if (ios) { $('install').hidden = false; $('install').onclick = () => { $('veil').hidden = false; }; }
   let later = null; try { later = localStorage.getItem('tva-install-later'); } catch (e) {}
-  if (!(later && Date.now() - Number(later) < 12 * 3600e3) && location.hash !== '#ecran' && location.hash !== '#publier') setTimeout(() => {
+  if (!(later && Date.now() - Number(later) < 12 * 3600e3) && location.hash !== '#ecran' && location.hash !== '#tv' && location.hash !== '#publier') setTimeout(() => {
     if (ios) $('vios').hidden = false; else if (!deferred) $('vother').hidden = false;
     $('veil').hidden = false;
   }, 900);
@@ -279,13 +308,25 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent), inApp = matchMedia(
 const b64u = t => { const b = atob((t + '='.repeat((4 - t.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)); };
 async function pushSub() { if (!pushOk) return null; const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
 async function pushState() {
-  if (!pushOk) { if (isIOS && !inApp) { $('alerts').hidden = false; $('alerts').disabled = true; $('alertmsg').textContent = 'Pour recevoir les alertes, installez d\'abord l\'appli sur l\'écran d\'accueil, puis ouvrez-la depuis son icône.'; } return; }
+  if (!pushOk) { if (isIOS && !inApp) { $('alerts').hidden = false; $('alerts').disabled = true; $('alertmsg').textContent = 'Pour recevoir les alertes, installez d\'abord l\'appli sur l\'écran d\'accueil, puis ouvrez-la depuis son icône.'; } pushBar(); return; }
   const s = await pushSub(); const on = !!s && Notification.permission === 'granted';
   $('bell').hidden = false; $('bell').textContent = on ? '🔔' : '🔕'; $('bell').title = on ? 'Alertes activées (toucher pour couper)' : 'Recevoir les alertes';
   $('alerts').hidden = false; $('alerts').disabled = false; $('alerts').className = on ? 'btn ghost' : 'btn'; $('alerts').textContent = on ? '🔔 Alertes activées · couper' : '🔔 Recevoir les alertes';
   if (on) { await sb.from('push_subs').upsert({endpoint: s.endpoint, sub: s.toJSON(), uid: me}); }
   if (Notification.permission === 'denied') $('alertmsg').textContent = 'Alertes bloquées : autorisez les notifications pour TV ACHILLE dans les réglages du téléphone.';
+  pushBar();
 }
+async function pushBar() { const b = $('pbar'); b.textContent = ''; b.hidden = true;
+  const g10 = role && role !== 'EXCON'; let later = null; try { later = localStorage.getItem('tva-pbar-later'); } catch (e) {}
+  if (!g10 && later && Date.now() - Number(later) < 12 * 3600e3) return;
+  let txt = '', btn = null;
+  if (isIOS && !inApp) { txt = '🔔 Pour être alerté de chaque publication, installez l\'appli : Partager, puis « Sur l\'écran d\'accueil », puis ouvrez-la depuis son icône.'; btn = el('button', 'btn sm', 'Comment faire'); btn.onclick = () => { $('vios').hidden = false; $('veil').hidden = false; }; }
+  else if (!pushOk) return;
+  else if (Notification.permission === 'denied') txt = '🔕 Alertes bloquées : autorisez les notifications pour TV ACHILLE dans les réglages du téléphone.';
+  else { const s = await pushSub(); if (s && Notification.permission === 'granted') return; txt = g10 ? '🔔 Éditeur : activez les alertes pour être prévenu de chaque publication.' : '🔔 Activez les alertes pour être prévenu de chaque nouvelle publication.'; btn = el('button', 'btn sm', 'Activer'); btn.onclick = togglePush; }
+  b.append(el('b', '', txt)); if (btn) b.append(btn);
+  if (!g10) { const x = el('button', 'x', '×'); x.setAttribute('aria-label', 'Masquer'); x.onclick = () => { b.hidden = true; try { localStorage.setItem('tva-pbar-later', String(Date.now())); } catch (e) {} }; b.append(x); }
+  b.hidden = false; }
 async function togglePush() {
   try {
     if (pushOk && Notification.permission === 'default') { const p0 = await Notification.requestPermission(); if (p0 !== 'granted') { $('alertmsg').textContent = 'Alertes refusées.'; return pushState(); } }
@@ -304,10 +345,10 @@ $('bell').onclick = togglePush; $('alerts').onclick = togglePush;
 function clearBadge() { try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); if ('serviceWorker' in navigator) navigator.serviceWorker.ready.then(r => r.getNotifications()).then(ns => ns.forEach(n => n.close())).catch(() => {}); } catch (e) {} }
 clearBadge(); document.addEventListener('visibilitychange', () => { if (!document.hidden) clearBadge(); });
 // Proposition d'alertes : dès que le téléphone peut les recevoir (appli installée sur iPhone), une fois toutes les 12 h tant qu'elles ne sont pas activées
-async function askPush() {
+async function askPush() { if (screen || location.hash === '#tv' || location.hash === '#ecran') return;
   if (!pushOk || Notification.permission === 'denied' || (isIOS && !inApp)) return;
   let later = null; try { later = localStorage.getItem('tva-push-later'); } catch (e) {}
-  if (later && Date.now() - Number(later) < 12 * 3600e3) return;
+  if (later && Date.now() - Number(later) < (role && role !== 'EXCON' ? 3600e3 : 12 * 3600e3)) return;
   if (await pushSub()) return;
   const show = () => { if (!$('veil').hidden || document.body.classList.contains('needcode')) return setTimeout(show, 1500); if (Notification.permission === 'default' || true) $('pveil').hidden = false; };
   setTimeout(show, 1800);
@@ -541,6 +582,11 @@ addEventListener('popstate', routeHash);
 
 // Bilan EXCON : réactions réelles des joueurs par publication, et export de la base
 function renderBilan(f) {
+  const ax = el('div', 'card box'); ax.append(el('h2', '', 'Audience'));
+  ax.append(el('p', 'hint', 'Appareils qui ont l\'appli ouverte (sans nom ni compte). « En ligne » = actifs dans les 3 dernières minutes. Seuls les appareils équipés de la nouvelle version sont comptés.'));
+  const ab = el('div', 'tvaud'); ab.append(el('span', 'hint', 'Chargement…')); ax.append(ab); f.append(ax);
+  sb.rpc('audience').then(r => { const a = (r.data || [])[0]; ab.textContent = ''; if (!a) { ab.append(el('span', 'msg err', r.error ? 'Fonction non installée.' : '—')); return; }
+    ab.append(el('p', '', '👁 ' + a.online + ' en ligne maintenant (dont ' + a.online_g10 + ' G10) · ' + a.last_hour + ' dans la dernière heure · ' + a.today + ' aujourd\'hui · ' + a.total + ' au total'), el('p', 'hint', 'Appareils du jour : ' + (a.platforms || '—') + ' · alertes activées : ' + a.push)); });
   const bx = el('div', 'card box'); bx.append(el('h2', '', 'Bilan des réactions réelles'));
   bx.append(el('p', 'hint', 'Réactions des joueurs seulement (les réactions préparées sont exclues). Solde = j\'aime moins je n\'aime pas.'));
   const list = posts.filter(p => !isFuture(p)).sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at));
@@ -621,7 +667,14 @@ function renderScreen() {
   const list = published().sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at)).slice(0, 15);
   if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
   if (sIdx >= list.length) sIdx = 0;
-  const p = list[sIdx]; f.append(bigCard(p));
+  const p = list[sIdx];
+  if (tv) { const wrap = el('div', 'tvwrap'); const side = el('div', 'tvside');
+    side.append(el('div', 'tvclock', fmtClock()), audBox(), el('h3', '', 'Dernières publications'));
+    const ul = el('div', 'tvlist'); list.slice(0, 7).forEach((x, i) => { const pe = personas[x.persona_id] || {name: x.persona_id}; const it = el('div', 'tvit' + (i === sIdx ? ' on' : '')); const s0 = scores[x.id] || {likes:0, dislikes:0};
+      it.append(el('b', '', pe.name), el('span', '', fmt.format(new Date(x.shown_at)) + ' · 👍 ' + k(s0.likes + (x.sim_likes || 0)) + (s0.likes ? ' (joueurs : ' + s0.likes + ')' : ''))); it.onclick = () => { sIdx = i; renderScreen(); }; ul.append(it); });
+    const qr = el('div', 'tvqr'); const qi = el('img'); qi.src = 'qr.png'; qi.alt = ''; const qt = el('div'); qt.append(el('b', '', 'Suivez TV ACHILLE'), el('span', '', 'Scannez avec votre téléphone')); qr.append(qi, qt);
+    side.append(ul, qr); wrap.append(bigCard(p), side); f.append(wrap); tick(list); }
+  else f.append(bigCard(p));
   const bar = el('div', 'sbar'); const dots = el('div', 'dots'); list.forEach((_, i) => dots.append(el('i', i === sIdx ? 'on' : '')));
   const ctr = el('div', 'row'); ctr.style.flex = '0 0 auto';
   const pv = el('button', 'btn ghost sm', '‹'); pv.setAttribute('aria-label', 'Précédente'); pv.onclick = () => step(-1);
@@ -633,18 +686,35 @@ function renderScreen() {
   clearInterval(sScroll); const bd = f.querySelector('.big .body');
   if (bd && bd.scrollHeight > bd.clientHeight + 4 && !sPaused) { let wait = 40; sScroll = setInterval(() => { if (wait-- > 0) return; if (bd.scrollTop + bd.clientHeight >= bd.scrollHeight - 1) clearInterval(sScroll); else bd.scrollTop += 1; }, 60); }
 }
+let tickKey = '';
+function tick(list) { const items = list.slice(0, 8).map(x => { const pe = personas[x.persona_id] || {name: x.persona_id}; const t = (x.body || '').replace(/\s+/g, ' ').trim(); return new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'}).format(new Date(x.shown_at)) + ' · ' + pe.name + (t ? ' : ' + (t.length > 110 ? t.slice(0, 107).replace(/\s\S*$/, '') + '…' : t) : ''); });
+  const key = items.join('|'); if (key === tickKey) return; const fresh = tickKey && Date.now() < sNewUntil; tickKey = key;
+  const r = $('tvrun'); r.textContent = items.join('     ◆     '); r.style.animation = 'none'; void r.offsetWidth; r.style.animation = ''; r.style.animationDuration = Math.max(40, Math.round(r.textContent.length * 0.16)) + 's';
+  const tb = $('tvtick'); tb.classList.remove('fresh'); void tb.offsetWidth; if (fresh) tb.classList.add('fresh'); }
 function schedule(p) { clearTimeout(sTimer); if (sPaused || !screen) return; const len = p ? p.body.length : 200; sTimer = setTimeout(() => step(1), Math.min(45000, 10000 + len * 30)); }
 function step(d) { const n = Math.min(15, published().length) || 1; sIdx = (sIdx + d + n) % n; renderScreen(); }
 let wake = null;
-async function enterScreen(fromClick) {
-  screen = true; document.body.classList.add('screen'); $('veil').hidden = true; sIdx = 0;
-  if (location.hash !== '#ecran') history.replaceState(null, '', '#ecran');
+async function enterScreen(fromClick, asTv) {
+  tv = !!asTv && role === 'EXCON';
+  screen = true; document.body.classList.add('screen'); document.body.classList.toggle('tv', tv); $('veil').hidden = true; sIdx = 0;
+  const h = tv ? '#tv' : '#ecran'; if (location.hash !== h) history.replaceState(null, '', h);
+  if (tv) { clearInterval(audTimer); loadAud(); audTimer = setInterval(loadAud, 30000); clearInterval(clockTimer); clockTimer = setInterval(() => { const c = document.querySelector('.tvclock'); if (c) c.textContent = fmtClock(); }, 15000); }
   if (fromClick && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
   renderScreen();
 }
-function exitScreen() { screen = false; clearTimeout(sTimer); clearInterval(sScroll); document.body.classList.remove('screen'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (wake) { wake.release().catch(() => {}); wake = null; } history.replaceState(null, '', location.pathname); setView('feed'); }
+function exitScreen() { screen = false; tv = false; clearInterval(audTimer); clearInterval(clockTimer); clearTimeout(sTimer); clearInterval(sScroll); document.body.classList.remove('screen', 'tv'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (wake) { wake.release().catch(() => {}); wake = null; } history.replaceState(null, '', location.pathname); setView('feed'); }
 $('screenbtn').onclick = () => enterScreen(true);
+$('ttv').onclick = () => enterScreen(true, true);
+const fmtClock = () => new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}).format(new Date()).replace(/^./, c => c.toUpperCase());
+async function loadAud() { const r = await sb.rpc('audience'); if (!r.error) { aud = (r.data || [])[0] || null; const b = document.querySelector('.tvaud'); if (b) b.replaceWith(audBox()); } }
+function audBox() { const b = el('div', 'tvaud');
+  if (!aud) { b.append(el('span', 'hint', 'Audience : chargement…')); return b; }
+  const big = el('div', 'tvnum'); big.append(el('b', '', String(aud.online)), el('span', '', aud.online > 1 ? 'appareils en ligne' : 'appareil en ligne')); b.append(big);
+  b.append(el('div', 'tvsub', 'Dernière heure : ' + aud.last_hour + ' · aujourd\'hui : ' + aud.today + ' · alertes activées : ' + aud.push));
+  return b; }
+function ping() { if (document.hidden || !me) return; const ua = navigator.userAgent; const pf = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'PC' : /Mac/.test(ua) ? 'Mac' : 'autre'; sb.rpc('ping', {p_platform: pf}).then(() => {}, () => {}); }
+setInterval(ping, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
 document.addEventListener('keydown', e => { if (!screen) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ') { e.preventDefault(); sPaused = !sPaused; renderScreen(); } else if (e.key === 'Escape' && !document.fullscreenElement) exitScreen(); });
 document.addEventListener('visibilitychange', async () => { if (screen && !document.hidden && !wake) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
 
@@ -812,7 +882,8 @@ async function checkScheduled() {
     me = data.session.user.id;
     const pr = await sb.from('personas').select('id,name,handle,kind,color,initials,roles,sort,logo').order('sort'); (pr.data || []).forEach(p => personas[p.id] = p);
     await setupRole(); await loadAll(); pushState(); askPush();
-    if (screen) enterScreen(false); else if (/^#(m|t)=/.test(location.hash)) routeHash();
+    ping();
+    if (location.hash === '#tv' && role === 'EXCON') enterScreen(false, true); else if (screen) enterScreen(false); else if (/^#(m|t)=/.test(location.hash)) routeHash();
     let t = null;
     sb.channel('feed')
       .on('postgres_changes', {event:'*', schema:'public', table:'posts'}, () => (role || screen) ? loadAll() : showNew())
