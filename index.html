@@ -91,6 +91,15 @@ main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-b
 .acts button:active{transform:scale(.96)}
 .acts button.on{color:var(--acc)}.acts button.on .ic{filter:none;opacity:1}.acts button.on.dn{color:var(--bad)}
 .acts button.pop .ic{animation:pop .35s ease}@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+.acts.rxrow{gap:4px;padding:6px 8px 2px}.acts.rxrow button{min-height:44px;padding:0;border-radius:99px}.acts.rxrow .ic{font-size:24px;filter:none;opacity:.9}
+.acts.rxrow button.on{background:#e3eefb;box-shadow:inset 0 0 0 2px var(--acc)}.acts.rxrow button.on .ic{transform:scale(1.15)}
+@media(prefers-color-scheme:dark){.acts.rxrow button.on{background:#1d3550}}
+.camp{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;padding:1px 5px;border-radius:3px;vertical-align:middle;line-height:1.4}.camp.azur{background:#1f5fbf}.camp.bk{background:#c62828}
+#lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom;cursor:zoom-out}
+#lightbox[hidden]{display:none}#lightbox img{max-width:100vw;max-height:100dvh;object-fit:contain}
+#lightbox .lbx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
+body.lbopen{overflow:hidden}img.zoomable{cursor:zoom-in}
+.rxme{font-size:12.5px;color:var(--mute);text-align:center;padding:0 10px 8px}
 .acts.tools{border-top:1px solid var(--line);padding-top:4px}.acts button.rt{font-size:13px}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pin{font-size:12px;color:var(--acc);padding:8px 14px 0}
@@ -313,6 +322,7 @@ body.needcode #codebox input{font-size:18px}
   </div>
 </div>
 <div id="tvalert" hidden></div>
+<div id="lightbox" hidden><img alt=""><button class="lbx" aria-label="Fermer">✕</button></div>
 <div id="tvtick"><div class="lab"><i></i><span>EN DIRECT</span></div><div class="run"><span id="tvrun"></span></div></div>
 <div id="pveil" hidden>
   <div class="card">
@@ -448,10 +458,18 @@ const ago = iso => { const m = Math.round((Date.now() - new Date(iso)) / 60000);
   if (m < 0) return fmt.format(new Date(iso)); if (m < 1) return 'à l\'instant'; if (m < 60) return 'il y a ' + m + ' min'; if (m < 24 * 60) return 'il y a ' + Math.floor(m / 60) + ' h';
   return fmt.format(new Date(iso)); };
 const VERIF = /^(Presse étrangère|Médias nationaux|Parole institutionnelle|Maires|ONG|Parole officielle|Forces armées|Églises)/;
-const nameLine = (nb, pe) => { if (VERIF.test(pe.kind || '')) { const v = el('span', 'verif', '✓'); v.title = 'Compte vérifié'; nb.append(' ', v); } return nb; };
+// Repère de camp, visible par l'EXCON seulement
+const camp = pe => { const r = pe.roles || []; return r.includes('G10 AZUR') ? 'AZUR' : r.includes('G10 BK') ? 'BK' : /à AZUR/.test(pe.kind || '') ? 'AZUR' : /à BK/.test(pe.kind || '') ? 'BK' : ''; };
+const campTag = pe => { const c = role === 'EXCON' ? camp(pe) : ''; if (!c) return null; const t = el('span', 'camp ' + c.toLowerCase(), c); t.title = 'Camp ' + c + ' (visible par l\'EXCON seulement)'; return t; };
+const nameLine = (nb, pe) => { if (VERIF.test(pe.kind || '')) { const v = el('span', 'verif', '✓'); v.title = 'Compte vérifié'; nb.append(' ', v); } const ct = campTag(pe); if (ct) nb.append(' ', ct); return nb; };
 const publicKind = k => /Médias|Presse/.test(k) ? 'Média' : /Maires/.test(k) ? 'Mairie' : /institutionnelle|officielle/.test(k) ? 'Institution' : /ONG/.test(k) ? 'Organisation' : /Églises/.test(k) ? 'Église' : /Civils/.test(k) ? 'Particulier' : /Forces/.test(k) ? 'Forces armées' : 'Communauté';
 const initials = n => n.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 function plu(n, w) { return k(n) + ' ' + w + (n > 1 ? 's' : ''); }
+const RX = [[1, '👍', "J'aime"], [-1, '👎', "Je n'aime pas"], [2, '😠', "Ça m'agace"], [3, '😮', 'Surpris'], [4, '😢', 'Triste'], [5, '🙏', 'Soutien'], [6, '😂', 'Ça me fait rire']];
+const rxKey = v => v === 1 ? 'likes' : v === -1 ? 'dislikes' : 'r' + v;
+function rxCounts(p, withPersona) { const s = scores[p.id] || {}; const sr = p.sim_reacts || {}; const pr = withPersona === false ? [] : (preac[p.id] || []); const o = {};
+  RX.forEach(([v]) => { o[v] = (Number(s[rxKey(v)]) || 0) + pr.filter(x => x.value === v).length + (v === 1 ? (p.sim_likes || 0) : v === -1 ? (p.sim_dislikes || 0) : (Number(sr[v]) || 0)); }); return o; }
+function rxSummary(o) { const tot = Object.values(o).reduce((a, b) => a + b, 0); const top = RX.filter(([v]) => o[v] > 0).sort((a, b) => o[b[0]] - o[a[0]]).slice(0, 3).map(r => r[1]).join(''); return {tot, top: top || '👍'}; }
 function k(n) { return n >= 1000 ? (Math.round(n / 100) / 10).toString().replace('.', ',') + ' k' : String(n); }
 const isFuture = p => new Date(p.shown_at) > new Date();
 const CITIES = ['TOKMAK','POLOHY','MELITOPOL','BERDIANSK','ORIKHIV','ENERHODAR','KAMIANKA','VASSYLIVKA','CHERNIHIVKA','VESELE','ROZIVKA','MARIUPOL','DNIPRORUDNE','KALMIUSKE','VOLNOVAKHA','ANDRIYIVKA','MYKHAILIVKA','ZAPORIZHZHIA'];
@@ -500,16 +518,17 @@ function card(p) {
   const st = el('div', 'stats');
   const names = pl.slice(0, 2).map(x => (personas[x.persona_id] || {name: x.persona_id}).name);
   const lead = names.length ? names : (p.sim_label ? [p.sim_label] : []);
-  const left = lead.length && L > lead.length ? '👍 ' + lead.join(', ') + ' et ' + k(L - lead.length) + (L - lead.length > 1 ? ' autres' : ' autre') : lead.length ? '👍 ' + lead.join(' et ') : '👍 ' + k(L);
-  const right = [D ? '👎 ' + k(D) : '', nc ? plu(nc, 'commentaire') : '', (p.sim_shares || 0) + nrt ? plu((p.sim_shares || 0) + nrt, 'partage') : ''].filter(Boolean).join(' · ');
+  const rxo = rxCounts(p), rxs = rxSummary(rxo), T = rxs.tot;
+  const left = lead.length && T > lead.length ? rxs.top + ' ' + lead.join(', ') + ' et ' + k(T - lead.length) + (T - lead.length > 1 ? ' autres' : ' autre') : lead.length ? rxs.top + ' ' + lead.join(' et ') : T ? rxs.top + ' ' + k(T) : '';
+  const right = [nc ? plu(nc, 'commentaire') : '', (p.sim_shares || 0) + nrt ? plu((p.sim_shares || 0) + nrt, 'partage') : ''].filter(Boolean).join(' · ');
   c.append(el('div', 'ipl', 'Exercice – propriété intellectuelle EDGT')); st.append(el('span', '', left), el('span', '', right)); c.append(st);
-  if (role === 'EXCON') { const rl = el('div', 'real'); const rc = real.filter(x => !x.hidden).length; rl.append(el('b', '', 'Réactions réelles des joueurs : '), document.createTextNode('👍 ' + s.likes + ' · 👎 ' + s.dislikes + ' · solde ' + (s.likes - s.dislikes >= 0 ? '+' : '') + (s.likes - s.dislikes) + ' · 💬 ' + rc)); c.append(rl); }
+  if (role === 'EXCON') { const rl = el('div', 'real'); const rc = real.filter(x => !x.hidden).length; rl.append(el('b', '', 'Réactions réelles des joueurs : '), document.createTextNode(RX.map(([v, e]) => e + ' ' + (Number(s[rxKey(v)]) || 0)).join(' · ') + ' · 💬 ' + rc)); c.append(rl); }
   if (list.length || real.length) {
     const cs = el('div', 'coms');
     const shown = openComs[p.id] ? real : real.slice(-3);
     if (shown.length < real.length) { const m = el('button', 'more', 'Voir plus de commentaires'); m.onclick = () => { openComs[p.id] = true; render(); }; cs.append(m); }
     shown.forEach(x => { const pe2 = personas[x.persona_id] || {name: x.persona_id, color:'#555'}; const r = el('div', 'com'); const a = el('span', 'av', pe2.initials || '?'); a.style.background = pe2.color || '#555'; logoAv(a, pe2); a.style.cursor = 'pointer'; a.onclick = () => openMedia(x.persona_id);
-      const d = el('div'); d.append(el('b', '', pe2.name), document.createTextNode(x.body)); if (role === 'EXCON') d.append(el('small', '', 'Commentaire G10 · ' + fmt.format(new Date(x.created_at)) + (x.hidden ? ' · masqué' : '')));
+      const d = el('div'); const nb2 = el('b', '', pe2.name); const ct2 = campTag(pe2); if (ct2) nb2.append(' ', ct2); d.append(nb2, document.createTextNode(x.body)); if (role === 'EXCON') d.append(el('small', '', 'Commentaire G10 · ' + fmt.format(new Date(x.created_at)) + (x.hidden ? ' · masqué' : '')));
       if (role === 'EXCON') { const hb = el('button', 'more', x.hidden ? 'Rétablir' : 'Masquer'); hb.onclick = async () => { const r2 = await sb.from('comments').update({hidden: !x.hidden}).eq('id', x.id); if (!r2.error) loadAll(); }; d.append(hb); }
       r.append(a, d); cs.append(r); });
     list.slice(0, Math.max(0, 2 - real.filter(x => !x.hidden).length)).forEach(x => { const r = el('div', 'com'); const a = el('span', 'av', initials(x.n) || '?'); a.style.background = avColor(x.n); const d = el('div'); d.append(el('b', '', x.n), document.createTextNode(x.t)); r.append(a, d); cs.append(r); });
@@ -523,12 +542,10 @@ function card(p) {
     fm.append(ps, inp, sbt); c.append(fm);
   }
   if (role === 'EXCON') { const eb = el('button', 'btn ghost sm', 'Modifier les réactions préparées'); eb.style.margin = '8px 14px 0'; eb.onclick = () => editSim(p, eb); c.insertBefore(eb, st); }
-  const acts = el('div', 'acts');
-  const btn2 = (cls, ic, lab, v) => { const b = el('button', cls); b.append(el('span', 'ic', ic), el('span', '', lab)); b.setAttribute('aria-pressed', mine[p.id] === v ? 'true' : 'false'); b.onclick = () => { b.classList.add('pop'); react(p.id, v); }; return b; };
-  const up = btn2(mine[p.id] === 1 ? 'on' : '', '👍', "J'aime", 1);
-  const dn = btn2(mine[p.id] === -1 ? 'on dn' : '', '👎', "Je n'aime pas", -1);
-  acts.append(up, dn);
+  const acts = el('div', 'acts rxrow');
+  RX.forEach(([v, e, lab]) => { const b = el('button', 'rxb' + (mine[p.id] === v ? ' on' : '')); b.append(el('span', 'ic', e)); b.title = lab; b.setAttribute('aria-label', lab); b.setAttribute('aria-pressed', mine[p.id] === v ? 'true' : 'false'); b.onclick = () => { b.classList.add('pop'); react(p.id, v); }; acts.append(b); });
   c.append(acts);
+  const mr = RX.find(r => r[0] === mine[p.id]); c.append(el('div', 'rxme', mr ? 'Votre réaction : ' + mr[1] + ' ' + mr[2] : 'Réagissez : touchez un emoji'));
   if (role) { const tl = el('div', 'acts tools');
     const pb2 = el('button', 'rt'); pb2.append(el('span', 'ic', '🎭'), el('span', '', 'Faire réagir')); pb2.onclick = () => personaReactForm(p, c, tl); tl.append(pb2);
     const rb = el('button', 'rt'); rb.append(el('span', 'ic', '🔁'), el('span', '', 'Republier')); rb.title = 'Republier avec un autre personnage'; rb.onclick = () => repostForm(p, c, tl); tl.append(rb);
@@ -541,8 +558,14 @@ function appendMedia(c, p) {
   if (!p.image_path) return; const url = mediaUrl(p.image_path);
   if (p.media_kind === 'video') { const v = el('video'); v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = url; c.append(v); }
   else if (p.media_kind === 'audio') { const pod = el('div', 'pod'); pod.append(el('b', '', '🎙 ' + (p.media_title || 'Podcast'))); const a = el('audio'); a.controls = true; a.preload = 'none'; a.src = url; pod.append(a); c.append(pod); }
-  else { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = url; c.append(im); }
+  else { const im = el('img'); im.loading = 'lazy'; im.alt = ''; im.src = url; im.className = 'zoomable'; im.title = 'Toucher pour agrandir'; im.onclick = e => { e.stopPropagation(); openLightbox(url); }; c.append(im); }
 }
+// Image en grand écran (toucher pour fermer, retour arrière du téléphone, Échap)
+function openLightbox(url) { const lb = $('lightbox'); lb.querySelector('img').src = url; lb.hidden = false; document.body.classList.add('lbopen'); try { history.pushState({lb: 1}, ''); } catch (e) {} }
+let lbClosedAt = 0;
+function closeLightbox(fromPop) { const lb = $('lightbox'); if (lb.hidden) return; lbClosedAt = Date.now(); lb.hidden = true; lb.querySelector('img').removeAttribute('src'); document.body.classList.remove('lbopen'); if (!fromPop && history.state && history.state.lb) history.back(); }
+$('lightbox').onclick = () => closeLightbox(); window.addEventListener('popstate', () => closeLightbox(true));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 // Publication reprise (republication) : encart de l'original
 function quoteCard(id) {
   const q = el('div', 'quote'); const o = posts.find(x => x.id === id);
@@ -633,7 +656,7 @@ function goHome() { if (/^#(m|t)=/.test(location.hash)) history.pushState(null, 
 $('home').onclick = () => { if (screen) return; goHome(); }; $('tfeed').onclick = () => setView('feed'); $('tnext').onclick = () => setView('next'); $('tbil').onclick = () => setView('bil'); $('tdro').onclick = () => setView('dro');
 function routeHash() { const m = location.hash.match(/^#m=(.+)$/), t = location.hash.match(/^#t=(.+)$/);
   if (m) setView('media', decodeURIComponent(m[1])); else if (t) { tagQ = decodeURIComponent(t[1]); setView('tag'); } else setView('feed'); }
-addEventListener('popstate', routeHash);
+addEventListener('popstate', ev => { if ((ev.state && ev.state.lb) || Date.now() - lbClosedAt < 400) return; routeHash(); });
 
 // Bilan EXCON : réactions réelles des joueurs par publication, et export de la base
 function renderBilan(f) {
@@ -643,14 +666,13 @@ function renderBilan(f) {
   sb.rpc('audience').then(r => { const a = (r.data || [])[0]; ab.textContent = ''; if (!a) { ab.append(el('span', 'msg err', r.error ? 'Fonction non installée.' : '—')); return; }
     ab.append(el('p', '', '👁 ' + a.online + ' en ligne maintenant (dont ' + a.online_g10 + ' G10) · ' + a.last_hour + ' dans la dernière heure · ' + a.today + ' aujourd\'hui · ' + a.total + ' au total'), el('p', 'hint', 'Appareils du jour : ' + (a.platforms || '—') + ' · alertes activées : ' + a.push)); });
   const bx = el('div', 'card box'); bx.append(el('h2', '', 'Bilan des réactions réelles'));
-  bx.append(el('p', 'hint', 'Réactions des joueurs seulement (les réactions préparées sont exclues). Solde = j\'aime moins je n\'aime pas.'));
+  bx.append(el('p', 'hint', 'Réactions des joueurs seulement (les réactions préparées sont exclues).'));
   const list = posts.filter(p => !isFuture(p)).sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at));
-  const tb = el('table', 'bil'); const hr = el('tr'); ['Publication', 'Inject', '👍', '👎', 'Solde', '💬'].forEach((h, i) => hr.append(el('th', i > 1 ? 'n' : '', h))); tb.append(hr);
+  const tb = el('table', 'bil'); const hr = el('tr'); ['Publication', 'Inject', ...RX.map(r => r[1]), '💬'].forEach((h, i) => hr.append(el('th', i > 1 ? 'n' : '', h))); tb.append(hr);
   let tl = 0, td = 0;
   list.forEach(p => { const s = scores[p.id] || {likes:0, dislikes:0}; tl += s.likes; td += s.dislikes; const pe = personas[p.persona_id] || {name: p.persona_id};
     const tr = el('tr'); const c1 = el('td'); const a = el('a', 'lk', pe.name); a.onclick = () => openMedia(p.persona_id); c1.append(a, el('div', 'hint', fmt.format(new Date(p.shown_at)) + ' · ' + p.body.slice(0, 70) + (p.body.length > 70 ? '…' : '')));
-    const so = s.likes - s.dislikes;
-    tr.append(c1, el('td', '', meta[p.id] || ''), el('td', 'n', String(s.likes)), el('td', 'n', String(s.dislikes)), el('td', 'n', (so > 0 ? '+' : '') + so), el('td', 'n', String((coms[p.id] || []).filter(x => !x.hidden).length))); tb.append(tr); });
+    tr.append(c1, el('td', '', meta[p.id] || ''), ...RX.map(([v]) => el('td', 'n', String(Number(s[rxKey(v)]) || 0))), el('td', 'n', String((coms[p.id] || []).filter(x => !x.hidden).length))); tb.append(tr); });
   const w = el('div', 'bilwrap'); w.append(tb);
   bx.append(el('p', 'msg', list.length + (list.length > 1 ? ' publications diffusées' : ' publication diffusée') + ' · 👍 ' + tl + ' · 👎 ' + td), w);
   const ex = el('button', 'btn ghost', 'Exporter la base (fichier JSON)'); ex.onclick = exportDb; bx.append(ex);
@@ -712,9 +734,9 @@ function bigCard(p) {
     else { const im = el('img'); im.alt = ''; im.src = url; m.append(im); }
     c.append(m);
   } else c.classList.add('nomedia');
-  const s = scores[p.id] || {likes:0, dislikes:0}; const L = s.likes + (p.sim_likes || 0), D = s.dislikes + (p.sim_dislikes || 0);
+  const rxs0 = rxSummary(rxCounts(p, false)); const L = rxs0.tot, D = 0;
   const nc = Math.max(p.sim_comments || 0, (p.sim_comment_list || []).length) + (coms[p.id] || []).filter(x => !x.hidden).length;
-  const st = el('div', 'stats'); st.append(el('span', '', p.sim_label && L > 1 ? '👍 ' + p.sim_label + ' et ' + plu(L - 1, 'autre') : '👍 ' + k(L)), el('span', '', [D ? '👎 ' + k(D) : '', nc ? plu(nc, 'commentaire') : '', p.sim_shares ? plu(p.sim_shares, 'partage') : ''].filter(Boolean).join(' · ')));
+  const st = el('div', 'stats'); st.append(el('span', '', p.sim_label && L > 1 ? rxs0.top + ' ' + p.sim_label + ' et ' + plu(L - 1, 'autre') : rxs0.top + ' ' + k(L)), el('span', '', [D ? '👎 ' + k(D) : '', nc ? plu(nc, 'commentaire') : '', p.sim_shares ? plu(p.sim_shares, 'partage') : ''].filter(Boolean).join(' · ')));
   c.append(st); return c;
 }
 function renderScreen() {
@@ -763,7 +785,7 @@ function tvCard(p) {
   if (cl.length) { const cs = el('div', 'tvcoms'); cl.forEach(x => { const r = el('div', 'tvcom'); r.append(el('b', '', x.n), el('span', '', x.t)); cs.append(r); }); tx.append(cs); }
   const s = scores[p.id] || {likes: 0, dislikes: 0}; const pl = (preac[p.id] || []).filter(x => x.value === 1).length, pd = (preac[p.id] || []).filter(x => x.value === -1).length;
   const L = s.likes + pl + (p.sim_likes || 0), D = s.dislikes + pd + (p.sim_dislikes || 0); const nc = Math.max(p.sim_comments || 0, (p.sim_comment_list || []).length) + real.length;
-  tx.append(el('div', 'tvstats', ['👍 ' + k(L), D ? '👎 ' + k(D) : '', nc ? plu(nc, 'commentaire') : '', p.sim_shares ? plu(p.sim_shares, 'partage') : ''].filter(Boolean).join('   ·   ')));
+  const rxt = rxSummary(rxCounts(p)); tx.append(el('div', 'tvstats', [rxt.top + ' ' + k(rxt.tot), nc ? plu(nc, 'commentaire') : '', p.sim_shares ? plu(p.sim_shares, 'partage') : ''].filter(Boolean).join('   ·   ')));
   if (p.image_path && p.media_kind !== 'audio') {
     const url = mediaUrl0(p); const m = el('div', 'tvm'); st.classList.add('loading');
     if (p.media_kind === 'video') { const v = el('video'); v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.onloadedmetadata = () => { orient[url] = v.videoWidth / v.videoHeight; setOrient(st, orient[url]); }; v.src = url; m.append(v); }
@@ -782,7 +804,7 @@ function tvSide(list) {
   else side.append(el('h3', '', 'À la une'));
   const n = tvMode === 'regie' ? 7 : 6; const st0 = Math.max(0, Math.min(sIdx - 3, list.length - n));
   const ul = el('div', 'tvlist'); list.slice(st0, st0 + n).forEach((x, j) => { const i = st0 + j; const pe = personas[x.persona_id] || {name: x.persona_id}; const it = el('div', 'tvit' + (i === sIdx ? ' on' : '')); const s0 = scores[x.id] || {likes: 0, dislikes: 0};
-    it.append(el('b', '', pe.name), el('span', '', tvMode === 'regie' ? fmt.format(new Date(x.shown_at)) + ' · 👍 ' + k(s0.likes + (x.sim_likes || 0)) + (s0.likes ? ' (joueurs : ' + s0.likes + ')' : '') : hhmm(new Date(x.shown_at)) + ' · ' + accroche(x.body)));
+    const nb3 = el('b', '', pe.name); if (tvMode === 'regie') { const ct3 = campTag(pe); if (ct3) nb3.append(' ', ct3); } it.append(nb3, el('span', '', tvMode === 'regie' ? fmt.format(new Date(x.shown_at)) + ' · 👍 ' + k(s0.likes + (x.sim_likes || 0)) + (s0.likes ? ' (joueurs : ' + s0.likes + ')' : '') : hhmm(new Date(x.shown_at)) + ' · ' + accroche(x.body)));
     it.onclick = () => { sIdx = i; renderScreen(); }; ul.append(it); });
   const qr = el('div', 'tvqr'); const qi = el('img'); qi.src = 'qr.png'; qi.alt = ''; const qt = el('div'); qt.append(el('b', '', 'Suivez TV ACHILLE'), el('span', '', 'Scannez avec votre téléphone')); qr.append(qi, qt);
   side.append(ul, qr); return side;
@@ -882,7 +904,7 @@ async function refreshScores() { const sc = await sb.from('post_scores').select(
 async function react(id, v) {
   const prev = mine[id]; const next = prev === v ? 0 : v;
   const s = scores[id] || (scores[id] = {post_id:id, likes:0, dislikes:0});
-  if (prev === 1) s.likes--; if (prev === -1) s.dislikes--; if (next === 1) s.likes++; if (next === -1) s.dislikes++;
+  if (prev) s[rxKey(prev)] = (Number(s[rxKey(prev)]) || 0) - 1; if (next) s[rxKey(next)] = (Number(s[rxKey(next)]) || 0) + 1;
   mine[id] = next || undefined; render();
   const r = next ? await sb.from('reactions').upsert({post_id:id, uid:me, value:next}) : await sb.from('reactions').delete().eq('post_id', id).eq('uid', me);
   if (r.error) { mine[id] = prev; refreshScores(); }
@@ -891,10 +913,11 @@ function editSim(p, btn) {
   const box = el('div', 'box'); const row = el('div', 'row');
   const f = [['sim_label', 'Qui réagit', 'text'], ['sim_likes', "J'aime", 'number'], ['sim_dislikes', "Je n'aime pas", 'number'], ['sim_comments', 'Commentaires', 'number'], ['sim_shares', 'Partages', 'number']]
     .map(([key, lab, type]) => { const l = el('label', '', lab); const i = el('input'); i.type = type; i.value = p[key] ?? ''; l.append(i); row.append(l); return [key, i]; });
+  const row2 = el('div', 'row'); const sr0 = p.sim_reacts || {}; const rxi = RX.filter(([v]) => v > 1).map(([v, e, lab]) => { const l = el('label', '', e + ' ' + lab); const i = el('input'); i.type = 'number'; i.min = '0'; i.value = sr0[v] || 0; l.append(i); row2.append(l); return [v, i]; });
   const cl = el('label', '', 'Commentaires affichés (un par ligne, « Nom : texte »)'); const ta = el('textarea', 'small'); ta.value = comsText(p.sim_comment_list); cl.append(ta);
   const ok = el('button', 'btn sm', 'Enregistrer');
-  ok.onclick = () => { const patch = {}; f.forEach(([key, i]) => patch[key] = i.type === 'number' ? Math.max(0, parseInt(i.value || '0', 10)) : (i.value.trim() || null)); const cs = parseComs(ta.value); patch.sim_comment_list = cs.length ? cs : null; excon(p.id, patch); };
-  box.append(row, cl, ok); btn.replaceWith(box);
+  ok.onclick = () => { const patch = {}; const sr = {}; rxi.forEach(([v, i]) => { const n = Math.max(0, parseInt(i.value || '0', 10)); if (n) sr[v] = n; }); patch.sim_reacts = Object.keys(sr).length ? sr : null; f.forEach(([key, i]) => patch[key] = i.type === 'number' ? Math.max(0, parseInt(i.value || '0', 10)) : (i.value.trim() || null)); const cs = parseComs(ta.value); patch.sim_comment_list = cs.length ? cs : null; excon(p.id, patch); };
+  box.append(row, row2, cl, ok); btn.replaceWith(box);
 }
 const toParisLocal = iso => new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris', year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit'}).format(new Date(iso)).replace(' ', 'T');
 async function uploadMedia(file) {
