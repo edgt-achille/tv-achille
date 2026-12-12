@@ -171,6 +171,8 @@ body.tv main{padding:14px 18px}
 .tvlist{display:flex;flex-direction:column;gap:6px;overflow:hidden}
 .tvit{padding:8px 10px;border-radius:8px;border:1px solid var(--line);cursor:pointer}.tvit.on{border-color:var(--acc);background:rgba(10,102,194,.08)}
 .tvqr{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}.tvqr img{width:clamp(96px,8vw,150px);height:auto;background:#fff;border-radius:8px;padding:4px;flex:none}.tvqr b{display:block;font-size:clamp(14px,1.1vw,19px)}.tvqr span{font-size:clamp(11px,.85vw,14px);color:var(--mute)}
+.tvbig{position:relative;min-height:0;display:flex;flex-direction:column}.tvbig>.big{flex:1}
+.tvpause{position:absolute;top:14px;right:14px;background:var(--bad);color:#fff;font-weight:800;letter-spacing:.06em;font-size:clamp(16px,1.5vw,26px);padding:8px 16px;border-radius:8px;pointer-events:none}
 #tvtick{display:none}
 body.tv #tvtick{display:flex;flex:none;align-items:stretch;background:var(--brand);color:#fff;font-size:clamp(16px,1.4vw,24px);overflow:hidden;height:clamp(36px,3vw,52px)}
 #tvtick .lab{flex:none;display:flex;align-items:center;gap:8px;background:var(--bad);font-weight:800;letter-spacing:.06em;padding:0 16px}
@@ -664,16 +666,19 @@ function bigCard(p) {
 }
 function renderScreen() {
   const f = $('feed'); f.textContent = '';
-  const list = published().sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at)).slice(0, 15);
+  const list = screenList();
   if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
   if (sIdx >= list.length) sIdx = 0;
   const p = list[sIdx];
   if (tv) { const wrap = el('div', 'tvwrap'); const side = el('div', 'tvside');
-    side.append(el('div', 'tvclock', fmtClock()), audBox(), el('h3', '', 'Dernières publications'));
-    const ul = el('div', 'tvlist'); list.slice(0, 7).forEach((x, i) => { const pe = personas[x.persona_id] || {name: x.persona_id}; const it = el('div', 'tvit' + (i === sIdx ? ' on' : '')); const s0 = scores[x.id] || {likes:0, dislikes:0};
+    side.append(el('div', 'tvclock', fmtClock()), audBox(), el('h3', '', 'Dernières 24 h · ' + (sIdx + 1) + ' / ' + list.length));
+    const st0 = Math.max(0, Math.min(sIdx - 3, list.length - 7));
+    const ul = el('div', 'tvlist'); list.slice(st0, st0 + 7).forEach((x, j) => { const i = st0 + j; const pe = personas[x.persona_id] || {name: x.persona_id}; const it = el('div', 'tvit' + (i === sIdx ? ' on' : '')); const s0 = scores[x.id] || {likes:0, dislikes:0};
       it.append(el('b', '', pe.name), el('span', '', fmt.format(new Date(x.shown_at)) + ' · 👍 ' + k(s0.likes + (x.sim_likes || 0)) + (s0.likes ? ' (joueurs : ' + s0.likes + ')' : ''))); it.onclick = () => { sIdx = i; renderScreen(); }; ul.append(it); });
     const qr = el('div', 'tvqr'); const qi = el('img'); qi.src = 'qr.png'; qi.alt = ''; const qt = el('div'); qt.append(el('b', '', 'Suivez TV ACHILLE'), el('span', '', 'Scannez avec votre téléphone')); qr.append(qi, qt);
-    side.append(ul, qr); wrap.append(bigCard(p), side); f.append(wrap); tick(list); }
+    side.append(ul, qr); const bc = bigCard(p); bc.style.cursor = 'pointer'; bc.title = 'Toucher pour mettre en pause ou reprendre'; bc.onclick = e => { if (e.target.closest('a,button,video')) return; sPaused = !sPaused; renderScreen(); };
+    const bw = el('div', 'tvbig'); bw.append(bc); if (sPaused) bw.append(el('div', 'tvpause', '❚❚ PAUSE'));
+    wrap.append(bw, side); f.append(wrap); tick(list); }
   else f.append(bigCard(p));
   const bar = el('div', 'sbar'); const dots = el('div', 'dots'); list.forEach((_, i) => dots.append(el('i', i === sIdx ? 'on' : '')));
   const ctr = el('div', 'row'); ctr.style.flex = '0 0 auto';
@@ -684,15 +689,23 @@ function renderScreen() {
   ctr.append(pv, pa, nx, q); bar.append(dots, el('span', 'ipl', 'Exercice – propriété intellectuelle EDGT'), ctr); f.append(bar);
   schedule(p);
   clearInterval(sScroll); const bd = f.querySelector('.big .body');
-  if (bd && bd.scrollHeight > bd.clientHeight + 4 && !sPaused) { let wait = 40; sScroll = setInterval(() => { if (wait-- > 0) return; if (bd.scrollTop + bd.clientHeight >= bd.scrollHeight - 1) clearInterval(sScroll); else bd.scrollTop += 1; }, 60); }
+  if (bd && bd.scrollHeight > bd.clientHeight + 4 && !sPaused && (!tv || keyPost(p))) { let wait = 40; sScroll = setInterval(() => { if (wait-- > 0) return; if (bd.scrollTop + bd.clientHeight >= bd.scrollHeight - 1) clearInterval(sScroll); else bd.scrollTop += 1; }, 60); }
 }
 let tickKey = '';
 function tick(list) { const items = list.slice(0, 8).map(x => { const pe = personas[x.persona_id] || {name: x.persona_id}; const t = (x.body || '').replace(/\s+/g, ' ').trim(); return new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'}).format(new Date(x.shown_at)) + ' · ' + pe.name + (t ? ' : ' + (t.length > 110 ? t.slice(0, 107).replace(/\s\S*$/, '') + '…' : t) : ''); });
   const key = items.join('|'); if (key === tickKey) return; const fresh = tickKey && Date.now() < sNewUntil; tickKey = key;
   const r = $('tvrun'); r.textContent = items.join('     ◆     '); r.style.animation = 'none'; void r.offsetWidth; r.style.animation = ''; r.style.animationDuration = Math.max(40, Math.round(r.textContent.length * 0.16)) + 's';
   const tb = $('tvtick'); tb.classList.remove('fresh'); void tb.offsetWidth; if (fresh) tb.classList.add('fresh'); }
-function schedule(p) { clearTimeout(sTimer); if (sPaused || !screen) return; const len = p ? p.body.length : 200; sTimer = setTimeout(() => step(1), Math.min(45000, 10000 + len * 30)); }
-function step(d) { const n = Math.min(15, published().length) || 1; sIdx = (sIdx + d + n) % n; renderScreen(); }
+// Mode TV : publications MEL-MIL (repère d'inject), des G10, ou republications d'une publication MEL-MIL = temps long ; bruit de fond = quelques secondes
+const keyPost = p => !!(p && (meta[p.id] || /^G10/.test(authors[p.id] || '') || (p.repost_of && meta[p.repost_of])));
+function schedule(p) { clearTimeout(sTimer); if (sPaused || !screen) return; const len = p ? p.body.length : 200;
+  const d = !tv ? Math.min(45000, 10000 + len * 30) : keyPost(p) ? Math.min(20000, 12000 + len * 15) : (p && p.image_path ? 5000 : 4000);
+  sTimer = setTimeout(() => step(1), d); }
+function screenList() { const all = published().sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at));
+  if (!tv) return all.slice(0, 15);
+  const lim = Date.now() - 24 * 3600e3; const day = all.filter(p => new Date(p.shown_at).getTime() >= lim);
+  return day.length >= 3 ? day : all.slice(0, 3); }
+function step(d) { const n = screenList().length || 1; sIdx = (sIdx + d + n) % n; renderScreen(); }
 let wake = null;
 async function enterScreen(fromClick, asTv) {
   tv = !!asTv && role === 'EXCON';
