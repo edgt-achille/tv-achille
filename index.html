@@ -173,6 +173,57 @@ body.tv main{padding:14px 18px}
 .tvqr{margin-top:auto;display:flex;align-items:center;gap:12px;padding-top:10px;border-top:1px solid var(--line)}.tvqr img{width:clamp(96px,8vw,150px);height:auto;background:#fff;border-radius:8px;padding:4px;flex:none}.tvqr b{display:block;font-size:clamp(14px,1.1vw,19px)}.tvqr span{font-size:clamp(11px,.85vw,14px);color:var(--mute)}
 .tvbig{position:relative;min-height:0;display:flex;flex-direction:column}.tvbig>.big{flex:1}
 .tvpause{position:absolute;top:14px;right:14px;background:var(--bad);color:#fff;font-weight:800;letter-spacing:.06em;font-size:clamp(16px,1.5vw,26px);padding:8px 16px;border-radius:8px;pointer-events:none}
+/* Mode TV v2 : habillage de chaîne */
+body.tv main{padding:0 14px 8px}
+.tvtop{flex:none;display:flex;align-items:center;gap:12px;padding:8px 4px}
+.tvtop img{width:clamp(34px,2.6vw,48px);height:auto}.tvtop b{font-size:clamp(18px,1.6vw,28px);letter-spacing:.04em;color:var(--brand)}
+@media(prefers-color-scheme:dark){.tvtop b{color:#fff}}
+.tvsp{flex:1}
+.tvlive{display:flex;align-items:center;gap:8px;background:var(--bad);color:#fff;font-weight:800;letter-spacing:.08em;padding:4px 12px;border-radius:4px;font-size:clamp(13px,1.1vw,18px)}.tvlive i{width:9px;height:9px;border-radius:50%;background:#fff;animation:tvblink 1.2s infinite}
+.tvtop .tvclock{font-size:clamp(20px,1.9vw,32px);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tvdate{font-size:clamp(14px,1.2vw,20px);color:var(--mute)}
+.tvst{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.tvst.loading{visibility:hidden}
+.tvst.enter{animation:tvin .6s ease-out}.tvst.enter .tvlt{animation:tvltin .7s .25s ease-out both}
+@keyframes tvin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes tvltin{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.tvmain{flex:1;min-height:0;display:flex}
+.tvm{position:relative;background:#0b0f14;overflow:hidden;flex:none}
+.tvm img,.tvm video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tvst.enter .tvm img{animation:tvkb 22s ease-out both}
+@keyframes tvkb{from{transform:scale(1)}to{transform:scale(1.045)}}
+.tvtx{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:16px 20px}
+.tvsrc{display:flex;align-items:center;gap:12px}.tvsrc .av{width:clamp(44px,3.4vw,60px);height:clamp(44px,3.4vw,60px);font-size:18px;flex:none}
+.tvsrc b{display:block;font-size:clamp(18px,1.7vw,28px)}.tvsrc span{font-size:clamp(12px,1vw,16px);color:var(--mute)}
+.tvbody{font-size:clamp(17px,1.55vw,26px);line-height:1.38;overflow:auto;min-height:0;white-space:pre-line}
+.tvcoms{display:flex;flex-direction:column;gap:8px}
+.tvcom{background:var(--soft);border-radius:10px;padding:8px 12px;font-size:clamp(13px,1.05vw,18px)}.tvcom b{margin-right:8px}
+.tvstats{margin-top:auto;font-size:clamp(13px,1.1vw,18px);color:var(--mute)}
+/* paysage : image en haut sur toute la largeur (fond flou dans les marges), texte et commentaires dessous */
+.tvbg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(24px) brightness(.55);transform:scale(1.1)}
+.tvst.land .tvmain{flex-direction:column}
+.tvst.land .tvm{flex:1 1 auto;min-height:62%;width:100%}
+.tvst.land .tvtx{flex:0 1 auto;max-height:34%;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:24px;row-gap:6px;padding:10px 20px}
+.tvst.land .tvsrc{grid-column:1;grid-row:1}.tvst.land .tvstats{grid-column:2;grid-row:1;margin:0;align-self:center;text-align:right}
+.tvst.land .tvbody{grid-column:1;grid-row:2;font-size:clamp(15px,1.25vw,21px)}.tvst.land .tvcoms{grid-column:2;grid-row:2;overflow:hidden;min-height:0}
+.tvst.land .tvcom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:6px 10px}
+.tvst.land:not(:has(.tvbody)) .tvcoms{grid-column:1/3}
+.tvst.sq .tvm{max-width:50%}
+/* portrait ou carré : image à gauche sur toute la hauteur, à sa largeur naturelle */
+.tvst.port .tvm,.tvst.sq .tvm{height:100%;aspect-ratio:var(--r);max-width:56%}
+/* texte seul : grand texte */
+.tvst.txt .tvtx{padding:28px 36px}.tvst.txt .tvbody{font-size:clamp(22px,2.3vw,40px)}
+/* bandeau de titre */
+.tvlt{flex:none;display:flex;align-items:stretch;min-height:clamp(54px,5vw,84px)}
+.tvlts{flex:none;display:flex;align-items:center;background:var(--bad);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:0 18px;font-size:clamp(14px,1.2vw,20px);max-width:26%;line-height:1.15}.tvlts.long{font-size:clamp(11px,.9vw,15px)}
+.tvlta{flex:1;display:flex;align-items:center;background:var(--brand);color:#fff;font-weight:700;padding:0 20px;font-size:clamp(18px,1.75vw,32px);line-height:1.2}
+/* alerte info */
+#tvalert{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:var(--bad);color:#fff}
+#tvalert[hidden]{display:none}
+.tva{text-align:center;animation:tvapop .5s ease-out}.tvah{font-size:clamp(60px,9vw,170px);font-weight:900;letter-spacing:.06em;line-height:1}.tvas{margin-top:18px;font-size:clamp(22px,2.4vw,44px);font-weight:600;opacity:.95}
+@keyframes tvapop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+/* antenne : commandes masquées (réapparaissent au mouvement de la souris) */
+body.tv.antenne .sbar{visibility:hidden}body.tv.antenne.showctl .sbar{visibility:visible}
 #tvtick{display:none}
 body.tv #tvtick{display:flex;flex:none;align-items:stretch;background:var(--brand);color:#fff;font-size:clamp(16px,1.4vw,24px);overflow:hidden;height:clamp(36px,3vw,52px)}
 #tvtick .lab{flex:none;display:flex;align-items:center;gap:8px;background:var(--bad);font-weight:800;letter-spacing:.06em;padding:0 16px}
@@ -186,6 +237,7 @@ body.tv #tvtick{display:flex;flex:none;align-items:stretch;background:var(--bran
 .pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:#fff4d6;border:1px solid #f0c75e;color:#3d2e00;font-size:15px}
 .pbar b{flex:1 1 200px}.pbar .btn{flex:none}.pbar .x{background:none;border:0;font-size:20px;cursor:pointer;color:inherit;flex:none}
 body.screen .pbar{display:none!important}
+body.antenne .tvit span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tvit b{display:block;font-size:clamp(13px,1vw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tvit span{font-size:clamp(11px,.9vw,14px);color:var(--mute)}
 body.needcode::before{content:'';position:fixed;inset:0;background:rgba(5,12,24,.72);z-index:24}
 body.needcode #codebox{position:fixed;left:12px;right:12px;bottom:max(16px,env(safe-area-inset-bottom));z-index:25;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:14px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
@@ -260,6 +312,7 @@ body.needcode #codebox input{font-size:18px}
     <button class="btn ghost" id="vlater">Plus tard</button>
   </div>
 </div>
+<div id="tvalert" hidden></div>
 <div id="tvtick"><div class="lab"><i></i><span>EN DIRECT</span></div><div class="run"><span id="tvrun"></span></div></div>
 <div id="pveil" hidden>
   <div class="card">
@@ -665,37 +718,108 @@ function bigCard(p) {
   c.append(st); return c;
 }
 function renderScreen() {
-  const f = $('feed'); f.textContent = '';
+  const f = $('feed');
   const list = screenList();
-  if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
+  if (!list.length) { f.textContent = ''; delete f.dataset.tv; f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
   if (sIdx >= list.length) sIdx = 0;
   const p = list[sIdx];
-  if (tv) { const wrap = el('div', 'tvwrap'); const side = el('div', 'tvside');
-    side.append(el('div', 'tvclock', fmtClock()), audBox(), el('h3', '', 'Dernières 24 h · ' + (sIdx + 1) + ' / ' + list.length));
-    const st0 = Math.max(0, Math.min(sIdx - 3, list.length - 7));
-    const ul = el('div', 'tvlist'); list.slice(st0, st0 + 7).forEach((x, j) => { const i = st0 + j; const pe = personas[x.persona_id] || {name: x.persona_id}; const it = el('div', 'tvit' + (i === sIdx ? ' on' : '')); const s0 = scores[x.id] || {likes:0, dislikes:0};
-      it.append(el('b', '', pe.name), el('span', '', fmt.format(new Date(x.shown_at)) + ' · 👍 ' + k(s0.likes + (x.sim_likes || 0)) + (s0.likes ? ' (joueurs : ' + s0.likes + ')' : ''))); it.onclick = () => { sIdx = i; renderScreen(); }; ul.append(it); });
-    const qr = el('div', 'tvqr'); const qi = el('img'); qi.src = 'qr.png'; qi.alt = ''; const qt = el('div'); qt.append(el('b', '', 'Suivez TV ACHILLE'), el('span', '', 'Scannez avec votre téléphone')); qr.append(qi, qt);
-    side.append(ul, qr); const bc = bigCard(p); bc.style.cursor = 'pointer'; bc.title = 'Toucher pour mettre en pause ou reprendre'; bc.onclick = e => { if (e.target.closest('a,button,video')) return; sPaused = !sPaused; renderScreen(); };
-    const bw = el('div', 'tvbig'); bw.append(bc); if (sPaused) bw.append(el('div', 'tvpause', '❚❚ PAUSE'));
-    wrap.append(bw, side); f.append(wrap); tick(list); }
-  else f.append(bigCard(p));
+  if (tv) return renderTv(f, list, p);
+  f.textContent = ''; delete f.dataset.tv;
+  f.append(bigCard(p));
+  f.append(ctlBar(list));
+  schedule(p);
+  clearInterval(sScroll); const bd = f.querySelector('.big .body');
+  if (bd && bd.scrollHeight > bd.clientHeight + 4 && !sPaused) { let wait = 40; sScroll = setInterval(() => { if (wait-- > 0) return; if (bd.scrollTop + bd.clientHeight >= bd.scrollHeight - 1) clearInterval(sScroll); else bd.scrollTop += 1; }, 60); }
+}
+function ctlBar(list) {
   const bar = el('div', 'sbar'); const dots = el('div', 'dots'); list.forEach((_, i) => dots.append(el('i', i === sIdx ? 'on' : '')));
   const ctr = el('div', 'row'); ctr.style.flex = '0 0 auto';
   const pv = el('button', 'btn ghost sm', '‹'); pv.setAttribute('aria-label', 'Précédente'); pv.onclick = () => step(-1);
   const pa = el('button', 'btn ghost sm', sPaused ? '▶' : '❚❚'); pa.setAttribute('aria-label', sPaused ? 'Reprendre' : 'Pause'); pa.onclick = () => { sPaused = !sPaused; schedule(); renderScreen(); };
   const nx = el('button', 'btn ghost sm', '›'); nx.setAttribute('aria-label', 'Suivante'); nx.onclick = () => step(1);
+  if (tv) { const md = el('button', 'btn ghost sm', tvMode === 'regie' ? 'Passer en antenne' : 'Passer en régie'); md.onclick = () => setTvMode(tvMode === 'regie' ? 'antenne' : 'regie'); ctr.append(md); }
   const q = el('button', 'btn ghost sm', 'Quitter'); q.onclick = exitScreen;
-  ctr.append(pv, pa, nx, q); bar.append(dots, el('span', 'ipl', 'Exercice – propriété intellectuelle EDGT'), ctr); f.append(bar);
-  schedule(p);
-  clearInterval(sScroll); const bd = f.querySelector('.big .body');
-  if (bd && bd.scrollHeight > bd.clientHeight + 4 && !sPaused && (!tv || keyPost(p))) { let wait = 40; sScroll = setInterval(() => { if (wait-- > 0) return; if (bd.scrollTop + bd.clientHeight >= bd.scrollHeight - 1) clearInterval(sScroll); else bd.scrollTop += 1; }, 60); }
+  ctr.append(pv, pa, nx, q); bar.append(dots, el('span', 'ipl', 'Exercice – propriété intellectuelle EDGT'), ctr); return bar;
 }
+// ===== Mode TV : habillage de chaîne d'info, mise en page selon le format de l'illustration =====
+let tvMode = 'regie'; try { tvMode = localStorage.getItem('tva-tvmode') || 'regie'; } catch (e) {}
+let tvShownId = null, tvAlertPending = false, tvSound = true, ctlTimer = null; const orient = {};
+function setTvMode(m) { tvMode = m; try { localStorage.setItem('tva-tvmode', m); } catch (e) {} document.body.classList.toggle('antenne', m === 'antenne'); renderScreen(); }
+const hhmm = d => new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'}).format(d);
+const fmtDayTv = () => new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long'}).format(new Date()).replace(/^./, c => c.toUpperCase());
+function accroche(t) { t = (t || '').trim(); const l1 = t.split('\n')[0].trim(); if (l1.length >= 15 && l1.length < t.length) t = l1; t = t.replace(/\s+/g, ' '); const m = t.match(/^(.{20,}?[.!?…:])(\s|$)/); let a = m ? m[1] : t; if (a.length > 95) a = a.slice(0, 92).replace(/\s\S*$/, '').replace(/[\s,;:–-]+$/, '') + '…'; return a.replace(/[.:]$/, ''); }
+function mediaUrl0(p) { return /^(pub\/|https?:)/.test(p.image_path) ? p.image_path : sb.storage.from('images').getPublicUrl(p.image_path).data.publicUrl; }
+function setOrient(st, r) { st.classList.remove('loading', 'land', 'port', 'sq'); st.classList.add(r >= 1.25 ? 'land' : r <= 0.9 ? 'port' : 'sq'); st.style.setProperty('--r', String(r)); }
+function tvCard(p) {
+  const pe = personas[p.persona_id] || {name: p.persona_id, color: '#555', initials: '?'};
+  const st = el('div', 'tvst'); const main = el('div', 'tvmain'); const tx = el('div', 'tvtx');
+  const src = el('div', 'tvsrc'); const av = el('div', 'av', pe.initials || '?'); av.style.background = pe.color || '#555'; logoAv(av, pe);
+  const who = el('div'); who.append(el('b', '', pe.name), el('span', '', [pe.handle, fmt.format(new Date(p.shown_at))].filter(Boolean).join(' · '))); src.append(av, who); tx.append(src);
+  const acc = accroche(p.body); let rest = (p.body || '').trim();
+  if (!acc.endsWith('…') && rest.startsWith(acc)) rest = rest.slice(acc.length).replace(/^[\s.:!?…|–-]+/, '');
+  if (rest) tx.append(el('div', 'tvbody', rest));
+  const real = (coms[p.id] || []).filter(x => !x.hidden).map(x => ({n: (personas[x.persona_id] || {name: x.persona_id}).name, t: x.body}));
+  const cl = real.concat(p.sim_comment_list || []).slice(0, 2);
+  if (cl.length) { const cs = el('div', 'tvcoms'); cl.forEach(x => { const r = el('div', 'tvcom'); r.append(el('b', '', x.n), el('span', '', x.t)); cs.append(r); }); tx.append(cs); }
+  const s = scores[p.id] || {likes: 0, dislikes: 0}; const pl = (preac[p.id] || []).filter(x => x.value === 1).length, pd = (preac[p.id] || []).filter(x => x.value === -1).length;
+  const L = s.likes + pl + (p.sim_likes || 0), D = s.dislikes + pd + (p.sim_dislikes || 0); const nc = Math.max(p.sim_comments || 0, (p.sim_comment_list || []).length) + real.length;
+  tx.append(el('div', 'tvstats', ['👍 ' + k(L), D ? '👎 ' + k(D) : '', nc ? plu(nc, 'commentaire') : '', p.sim_shares ? plu(p.sim_shares, 'partage') : ''].filter(Boolean).join('   ·   ')));
+  if (p.image_path && p.media_kind !== 'audio') {
+    const url = mediaUrl0(p); const m = el('div', 'tvm'); st.classList.add('loading');
+    if (p.media_kind === 'video') { const v = el('video'); v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true; v.onloadedmetadata = () => { orient[url] = v.videoWidth / v.videoHeight; setOrient(st, orient[url]); }; v.src = url; m.append(v); }
+    else { const bg = el('div', 'tvbg'); bg.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")'; m.append(bg); const im = el('img'); im.alt = ''; im.onload = () => { orient[url] = im.naturalWidth / im.naturalHeight; setOrient(st, orient[url]); }; im.onerror = () => { st.classList.remove('loading'); st.classList.add('txt'); m.remove(); }; im.src = url; m.append(im); }
+    if (orient[url]) setOrient(st, orient[url]);
+    main.append(m, tx);
+  } else { st.classList.add('txt'); main.append(tx); }
+  const lt = el('div', 'tvlt'); lt.append(el('div', 'tvlts' + (pe.name.length > 22 ? ' long' : ''), pe.name), el('div', 'tvlta', acc || pe.name));
+  st.append(main, lt); st.title = 'Toucher pour mettre en pause ou reprendre';
+  st.onclick = e => { if (e.target.closest('a,button')) return; sPaused = !sPaused; renderScreen(); };
+  return st;
+}
+function tvSide(list) {
+  const side = el('div', 'tvside'); side.append(el("div", "tvdate", fmtDayTv()));
+  if (tvMode === 'regie') side.append(audBox(), el('h3', '', 'Dernières 24 h · ' + (sIdx + 1) + ' / ' + list.length));
+  else side.append(el('h3', '', 'À la une'));
+  const n = tvMode === 'regie' ? 7 : 6; const st0 = Math.max(0, Math.min(sIdx - 3, list.length - n));
+  const ul = el('div', 'tvlist'); list.slice(st0, st0 + n).forEach((x, j) => { const i = st0 + j; const pe = personas[x.persona_id] || {name: x.persona_id}; const it = el('div', 'tvit' + (i === sIdx ? ' on' : '')); const s0 = scores[x.id] || {likes: 0, dislikes: 0};
+    it.append(el('b', '', pe.name), el('span', '', tvMode === 'regie' ? fmt.format(new Date(x.shown_at)) + ' · 👍 ' + k(s0.likes + (x.sim_likes || 0)) + (s0.likes ? ' (joueurs : ' + s0.likes + ')' : '') : hhmm(new Date(x.shown_at)) + ' · ' + accroche(x.body)));
+    it.onclick = () => { sIdx = i; renderScreen(); }; ul.append(it); });
+  const qr = el('div', 'tvqr'); const qi = el('img'); qi.src = 'qr.png'; qi.alt = ''; const qt = el('div'); qt.append(el('b', '', 'Suivez TV ACHILLE'), el('span', '', 'Scannez avec votre téléphone')); qr.append(qi, qt);
+  side.append(ul, qr); return side;
+}
+function renderTv(f, list, p) {
+  document.body.classList.toggle('antenne', tvMode === 'antenne');
+  if (f.dataset.tv !== '1') { f.textContent = ''; f.dataset.tv = '1'; tvShownId = null;
+    const top = el('div', 'tvtop'); const lg = el('img'); lg.src = 'logo.png?v=3'; lg.alt = ''; const live = el('span', 'tvlive'); live.append(el('i'), document.createTextNode('DIRECT'));
+    top.append(lg, el('b', '', 'TV ACHILLE'), el('span', 'tvsp'), live, el('span', 'tvclock', hhmm(new Date())));
+    const wrap = el('div', 'tvwrap'); wrap.append(el('div', 'tvbig'), el('div', 'tvside')); f.append(top, wrap, el('div', 'sbar')); }
+  const big = f.querySelector('.tvbig');
+  if (p.id !== tvShownId || !big.firstChild) { big.textContent = ''; const c = tvCard(p); c.classList.add('enter'); big.append(c); tvShownId = p.id; }
+  big.querySelectorAll('.tvpause').forEach(x => x.remove()); if (sPaused) big.append(el('div', 'tvpause', '❚❚ PAUSE'));
+  f.querySelector('.tvside').replaceWith(tvSide(list)); f.querySelector('.sbar').replaceWith(ctlBar(list));
+  tick(list);
+  if (tvAlertPending && sIdx === 0) { tvAlertPending = false; if (keyPost(p)) tvAlert(p); }
+  schedule(p);
+  clearInterval(sScroll); const bd = big.querySelector('.tvbody');
+  if (bd && bd.scrollHeight > bd.clientHeight + 4 && !sPaused && keyPost(p)) { let wait = 40; sScroll = setInterval(() => { if (wait-- > 0) return; if (bd.scrollTop + bd.clientHeight >= bd.scrollHeight - 1) clearInterval(sScroll); else bd.scrollTop += 1; }, 60); }
+}
+let actx = null;
+function beep() { if (!tvSound) return; try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t0 = actx.currentTime; [[880, 0], [660, 0.18], [880, 0.36]].forEach(([fq, dt]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = fq; g.gain.setValueAtTime(0.0001, t0 + dt); g.gain.exponentialRampToValueAtTime(0.25, t0 + dt + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.16); o.connect(g).connect(actx.destination); o.start(t0 + dt); o.stop(t0 + dt + 0.18); }); } catch (e) {} }
+function tvAlert(p) { const pe = personas[p.persona_id] || {name: p.persona_id}; const a = $('tvalert'); a.textContent = ''; const box = el('div', 'tva'); box.append(el('div', 'tvah', 'ALERTE INFO'), el('div', 'tvas', pe.name + ' · ' + hhmm(new Date(p.shown_at)))); a.append(box); a.hidden = false; beep();
+  clearTimeout(sTimer); setTimeout(() => { a.hidden = true; schedule(p); }, 3200); }
+// Ambiance du bandeau défilant (météo, routes, services) : faits neutres
+const WX = {'12': '+1 °C, nuageux', '13': '−1 °C, ciel couvert', '14': '−3 °C, éclaircies', '15': '−8 °C, grand froid', '16': '−11 °C, grand froid', '17': '−9 °C, faibles chutes de neige', '18': '−10 °C, ciel dégagé', '19': '−7 °C, nuageux', '20': '−5 °C, ciel couvert'};
+function ambiance() { const dd = new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', day: '2-digit'}).format(new Date()); const d2 = String(Number(dd) + 1).padStart(2, '0');
+  return ['MÉTÉO · MELITOPOL ' + (WX[dd] || '−6 °C, ciel couvert') + ' · demain ' + (WX[d2] || '−6 °C'),
+    Number(dd) >= 15 ? 'ROUTES · verglas fréquent, prudence sur les axes du nord' : 'ROUTES · brouillard matinal et chaussées humides sur les axes du nord',
+    'POINTS CHAUFFÉS · la liste par commune sur Azov FM 102,4, toutes les heures', 'URGENCES · composez le 112']; }
 let tickKey = '';
-function tick(list) { const items = list.slice(0, 8).map(x => { const pe = personas[x.persona_id] || {name: x.persona_id}; const t = (x.body || '').replace(/\s+/g, ' ').trim(); return new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit'}).format(new Date(x.shown_at)) + ' · ' + pe.name + (t ? ' : ' + (t.length > 110 ? t.slice(0, 107).replace(/\s\S*$/, '') + '…' : t) : ''); });
-  const key = items.join('|'); if (key === tickKey) return; const fresh = tickKey && Date.now() < sNewUntil; tickKey = key;
-  const r = $('tvrun'); r.textContent = items.join('     ◆     '); r.style.animation = 'none'; void r.offsetWidth; r.style.animation = ''; r.style.animationDuration = Math.max(40, Math.round(r.textContent.length * 0.16)) + 's';
+function tick(list) { const items = list.slice(0, 8).map(x => { const pe = personas[x.persona_id] || {name: x.persona_id}; return hhmm(new Date(x.shown_at)) + ' · ' + pe.name.toUpperCase() + ' · ' + accroche(x.body); });
+  const amb = ambiance(); const mix = []; items.forEach((x, i) => { mix.push(x); if (i % 2 === 1 && amb.length) mix.push(amb.shift()); }); mix.push(...amb);
+  const key = mix.join('|'); if (key === tickKey) return; const fresh = tickKey && Date.now() < sNewUntil; tickKey = key;
+  const r = $('tvrun'); r.textContent = mix.join('     ◆     '); r.style.animation = 'none'; void r.offsetWidth; r.style.animation = ''; r.style.animationDuration = Math.max(50, Math.round(r.textContent.length * 0.17)) + 's';
   const tb = $('tvtick'); tb.classList.remove('fresh'); void tb.offsetWidth; if (fresh) tb.classList.add('fresh'); }
+document.addEventListener('mousemove', () => { if (!tv) return; document.body.classList.add('showctl'); clearTimeout(ctlTimer); ctlTimer = setTimeout(() => document.body.classList.remove('showctl'), 3000); });
 // Mode TV : publications MEL-MIL (repère d'inject), des G10, ou republications d'une publication MEL-MIL = temps long ; bruit de fond = quelques secondes
 const keyPost = p => !!(p && (meta[p.id] || /^G10/.test(authors[p.id] || '') || (p.repost_of && meta[p.repost_of])));
 function schedule(p) { clearTimeout(sTimer); if (sPaused || !screen) return; const len = p ? p.body.length : 200;
@@ -711,12 +835,12 @@ async function enterScreen(fromClick, asTv) {
   tv = !!asTv && role === 'EXCON';
   screen = true; document.body.classList.add('screen'); document.body.classList.toggle('tv', tv); $('veil').hidden = true; sIdx = 0;
   const h = tv ? '#tv' : '#ecran'; if (location.hash !== h) history.replaceState(null, '', h);
-  if (tv) { clearInterval(audTimer); loadAud(); audTimer = setInterval(loadAud, 30000); clearInterval(clockTimer); clockTimer = setInterval(() => { const c = document.querySelector('.tvclock'); if (c) c.textContent = fmtClock(); }, 15000); }
+  if (tv) { clearInterval(audTimer); loadAud(); audTimer = setInterval(loadAud, 30000); clearInterval(clockTimer); clockTimer = setInterval(() => { const c = document.querySelector('.tvtop .tvclock'); if (c) c.textContent = hhmm(new Date()); }, 10000); }
   if (fromClick && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
   try { wake = await navigator.wakeLock.request('screen'); } catch (e) {}
   renderScreen();
 }
-function exitScreen() { screen = false; tv = false; clearInterval(audTimer); clearInterval(clockTimer); clearTimeout(sTimer); clearInterval(sScroll); document.body.classList.remove('screen', 'tv'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (wake) { wake.release().catch(() => {}); wake = null; } history.replaceState(null, '', location.pathname); setView('feed'); }
+function exitScreen() { screen = false; tv = false; clearInterval(audTimer); clearInterval(clockTimer); clearTimeout(sTimer); clearInterval(sScroll); document.body.classList.remove('screen', 'tv', 'antenne', 'showctl'); delete $('feed').dataset.tv; $('tvalert').hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (wake) { wake.release().catch(() => {}); wake = null; } history.replaceState(null, '', location.pathname); setView('feed'); }
 $('screenbtn').onclick = () => enterScreen(true);
 $('ttv').onclick = () => enterScreen(true, true);
 const fmtClock = () => new Intl.DateTimeFormat('fr-FR', {timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'}).format(new Date()).replace(/^./, c => c.toUpperCase());
@@ -728,7 +852,7 @@ function audBox() { const b = el('div', 'tvaud');
   return b; }
 function ping() { if (document.hidden || !me) return; const ua = navigator.userAgent; const pf = /iPhone|iPad/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'PC' : /Mac/.test(ua) ? 'Mac' : 'autre'; sb.rpc('ping', {p_platform: pf}).then(() => {}, () => {}); }
 setInterval(ping, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) ping(); });
-document.addEventListener('keydown', e => { if (!screen) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ') { e.preventDefault(); sPaused = !sPaused; renderScreen(); } else if (e.key === 'Escape' && !document.fullscreenElement) exitScreen(); });
+document.addEventListener('keydown', e => { if (!screen) return; if (e.key === 'ArrowRight') step(1); else if (e.key === 'ArrowLeft') step(-1); else if (e.key === ' ') { e.preventDefault(); sPaused = !sPaused; renderScreen(); } else if (e.key === 'Escape' && !document.fullscreenElement) exitScreen(); else if (tv && (e.key === 'r' || e.key === 'R')) setTvMode(tvMode === 'regie' ? 'antenne' : 'regie'); else if (tv && (e.key === 'a' || e.key === 'A')) { const l = screenList(); if (l[sIdx]) tvAlert(l[sIdx]); } else if (tv && (e.key === 's' || e.key === 'S')) tvSound = !tvSound; });
 document.addEventListener('visibilitychange', async () => { if (screen && !document.hidden && !wake) { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
 
 async function loadAll() {
@@ -745,7 +869,7 @@ async function loadAll() {
   posts = ps.data; scores = {}; (sc.data || []).forEach(r => scores[r.post_id] = r); mine = {}; (my.data || []).forEach(r => mine[r.post_id] = r.value);
   const now = new Date().toISOString();
   newest = posts.filter(p => p.shown_at <= now).reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null);
-  if (screen) { const top = published().reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null); if (sTop && top && top > sTop) { sIdx = 0; sNewUntil = Date.now() + 120000; } sTop = top; }
+  if (screen) { const top = published().reduce((m, p) => p.shown_at > (m || '') ? p.shown_at : m, null); if (sTop && top && top > sTop) { sIdx = 0; sNewUntil = Date.now() + 120000; tvAlertPending = true; tvShownId = null; } sTop = top; }
   if (role === 'EXCON') {
     const [a, m] = await Promise.all([sb.from('post_authors').select('post_id,role'), sb.from('post_meta').select('post_id,mel_mil')]);
     authors = {}; (a.data || []).forEach(r => authors[r.post_id] = r.role);
