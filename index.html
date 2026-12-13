@@ -542,9 +542,11 @@ function card(p) {
     const fi = el('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
     const pb = el('button', 'btn ghost sm', '📷'); pb.title = 'Joindre une photo'; pb.setAttribute('aria-label', 'Joindre une photo'); pb.onclick = () => fi.click();
     const pn = el('span', 'hint'); fi.onchange = () => { const f0 = fi.files[0]; pn.textContent = f0 ? '📷 ' + f0.name.slice(0, 30) : ''; pb.classList.toggle('on', !!f0); };
-    sbt.onclick = async () => { const body = inp.value.trim(); const f0 = fi.files[0]; if (!body && !f0) return; sbt.disabled = true; pn.textContent = f0 ? 'Envoi de la photo…' : '';
+    sbt.onclick = async () => { if (sbt.disabled) return; const body = inp.value.trim(); const f0 = fi.files[0]; if (!body && !f0) return;
+      if (body && !f0 && (coms[p.id] || []).some(x => x.persona_id === ps.value && x.body === body)) { pn.textContent = 'Ce commentaire est déjà publié sous cette publication.'; return; }
+      sbt.disabled = true; pn.textContent = f0 ? 'Envoi de la photo…' : '';
       let img = null; if (f0) { try { img = (await uploadMedia(f0)).image_path; } catch (e) { sbt.disabled = false; pn.textContent = 'Échec de la photo : ' + errTxt(e); return; } }
-      const r2 = await sb.from('comments').insert({post_id: p.id, persona_id: ps.value, body, image_path: img}); sbt.disabled = false; if (r2.error) { inp.value = 'Échec : ' + errTxt(r2.error); return; } openComs[p.id] = true; loadAll(); };
+      const r2 = await sb.from('comments').insert({post_id: p.id, persona_id: ps.value, body, image_path: img}); sbt.disabled = false; if (r2.error) { inp.value = 'Échec : ' + errTxt(r2.error); return; } inp.value = ''; fi.value = ''; pn.textContent = ''; pb.classList.remove('on'); openComs[p.id] = true; loadAll(); };
     fm.append(ps, inp, pb, sbt, fi, pn); c.append(fm);
   }
   if (role === 'EXCON') { const eb = el('button', 'btn ghost sm', 'Modifier les réactions préparées'); eb.style.margin = '8px 14px 0'; eb.onclick = () => editSim(p, eb); c.insertBefore(eb, st); }
