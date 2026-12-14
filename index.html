@@ -316,6 +316,12 @@ body.tv main,body.tv main>section,body.tv #feed,.tvwrap{width:100%;max-width:non
 /* texte seul : carte « déclaration » */
 .tvst.txt .tvtx{justify-content:center;padding:32px 56px;border-left:10px solid var(--bad);background:linear-gradient(135deg,var(--card),var(--soft))}
 .tvst.txt .tvbody{font-size:clamp(24px,2.5vw,44px);font-weight:600}
+.jr .jrtop,.jr .jract{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.jr .sp{flex:1}
+.jr .jrsec{margin:16px 0 6px;font-size:15px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}
+.jrrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:#fff}.jrrow.u{border-left:5px solid var(--bad)}
+.jrh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.jrck{font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;margin:0}.jrck input{width:auto;margin:0}.jr .jrtop select{flex:1 1 240px;width:auto}.jr .jrtop input{width:auto}.jrfut{font-size:11px;background:#fff3cd;border-radius:6px;padding:1px 6px}
+.jrl2{display:flex;gap:8px;margin-top:6px}.jrl2 input:first-child{flex:1;min-width:0}.jrl2 input[type=number]{width:80px}
+.jr select,.jr textarea{max-width:100%}.jr textarea{width:100%;margin-top:10px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -345,7 +351,7 @@ body.tv main,body.tv main>section,body.tv #feed,.tvwrap{width:100%;max-width:non
       <div class="row"><span class="msg" id="cmsg"></span><button class="btn" id="send" style="flex:0 0 auto">Publier</button></div>
       <p class="hint">Une heure future programme la publication : elle n'apparaît aux joueurs qu'à cette heure.</p>
     </details>
-    <div class="tabs" id="tabs" hidden><button class="btn sm" id="tfeed">Fil</button><button class="btn ghost sm" id="tnext">À venir</button><button class="btn ghost sm" id="tbil">Bilan</button><button class="btn ghost sm" id="tdro">Droits</button><button class="btn ghost sm" id="ttv">📺 Mode TV</button></div>
+    <div class="tabs" id="tabs" hidden><button class="btn sm" id="tfeed">Fil</button><button class="btn ghost sm" id="tnext">À venir</button><button class="btn ghost sm" id="tbil">Bilan</button><button class="btn ghost sm" id="tdro">Droits</button><button class="btn ghost sm" id="tjrn">📰 Journal</button><button class="btn ghost sm" id="ttv">📺 Mode TV</button></div>
     <div class="pbar" id="pbar" hidden></div>
     <button class="btn new" id="newbtn">Nouvelles publications</button>
     <div class="feed" id="feed"><p class="msg" id="status">Chargement du fil…</p></div>
@@ -682,6 +688,7 @@ function repostForm(p, c, acts) {
 const published = () => posts.filter(p => !isFuture(p) && !p.hidden);
 function render() {
   if (screen) return renderScreen();
+  if (view === 'jr' && !JR.force && $('feed').querySelector('.jr')) return; // le conducteur ne se redessine pas tout seul (saisie en cours)
   const f = $('feed'); f.textContent = '';
   if (view === 'tag') {
     const fl = el('div', 'card filt'); const back = el('button', 'btn ghost sm', '← Fil'); back.onclick = goHome;
@@ -694,6 +701,7 @@ function render() {
   }
   if (view === 'bil') return renderBilan(f);
   if (view === 'dro') return renderDroits(f);
+  if (view === 'jr') return renderJournal(f);
   if (view === 'media') {
     const pe = personas[mediaId] || {name: mediaId, color:'#555'};
     const pr = el('div', 'card prof'); const back = el('button', 'btn ghost sm', '← Fil'); back.onclick = goHome;
@@ -739,13 +747,13 @@ function grille(list) { const bx = el('div', 'card box'); const hd = el('div', '
   const w = el('div', 'bilwrap'); w.append(tb); bx.append(w); return bx; }
 function setView(v, id) {
   view = v; mediaId = id || null;
-  $('tfeed').className = 'btn sm' + (v === 'feed' ? '' : ' ghost'); $('tnext').className = 'btn sm' + (v === 'next' ? '' : ' ghost'); $('tbil').className = 'btn sm' + (v === 'bil' ? '' : ' ghost'); $('tdro').className = 'btn sm' + (v === 'dro' ? '' : ' ghost');
+  $('tfeed').className = 'btn sm' + (v === 'feed' ? '' : ' ghost'); $('tnext').className = 'btn sm' + (v === 'next' ? '' : ' ghost'); $('tbil').className = 'btn sm' + (v === 'bil' ? '' : ' ghost'); $('tdro').className = 'btn sm' + (v === 'dro' ? '' : ' ghost'); $('tjrn').className = 'btn sm' + (v === 'jr' ? '' : ' ghost');
   render(); scrollTo({top:0});
 }
 function openMedia(id) { history.pushState(null, '', '#m=' + encodeURIComponent(id)); setView('media', id); }
 function openTag(q) { tagQ = q; history.pushState(null, '', '#t=' + encodeURIComponent(q)); setView('tag'); }
 function goHome() { if (/^#(m|t)=/.test(location.hash)) history.pushState(null, '', location.pathname); setView('feed'); }
-$('home').onclick = () => { if (screen) return; goHome(); }; $('tfeed').onclick = () => setView('feed'); $('tnext').onclick = () => setView('next'); $('tbil').onclick = () => setView('bil'); $('tdro').onclick = () => setView('dro');
+$('home').onclick = () => { if (screen) return; goHome(); }; $('tfeed').onclick = () => setView('feed'); $('tnext').onclick = () => setView('next'); $('tbil').onclick = () => setView('bil'); $('tdro').onclick = () => setView('dro'); $('tjrn').onclick = () => { JR.list = null; setView('jr'); };
 function routeHash() { const m = location.hash.match(/^#m=(.+)$/), t = location.hash.match(/^#t=(.+)$/);
   if (m) setView('media', decodeURIComponent(m[1])); else if (t) { tagQ = decodeURIComponent(t[1]); setView('tag'); } else setView('feed'); }
 addEventListener('popstate', ev => { if ((ev.state && ev.state.lb) || Date.now() - lbClosedAt < 400) return; routeHash(); });
@@ -770,6 +778,138 @@ function renderBilan(f) {
   const ex = el('button', 'btn ghost', 'Exporter la base (fichier JSON)'); ex.onclick = exportDb; bx.append(ex);
   f.append(bx);
 }
+// ===== Journal TV hors ligne (EXCON) : conducteur en base (table journal), suivi, ajustements, fichier pour le PC sans internet =====
+function jAcc(t){t=(t||'').split('\n').filter(x=>!/^\s*(#\S+\s*)+$/.test(x)).join('\n').trim();if(!t)return '';const l=t.split('\n')[0].trim();if(l.length>=15&&l.length<t.length)t=l;t=t.replace(/\s+/g,' ');let a=t;const re=/[.!?…:](?=\s|$)/g;let m;while((m=re.exec(t))){const c=t.slice(0,m.index+1);if(c.length<20)continue;if(/(\b[A-ZÀ-Ý][a-zà-ÿ]?|\bDr|\bMme|\bMgr|\bSt|\bn°|\b[A-Z])\.$/.test(c))continue;a=c;break}if(a.length>110){const m2=a.slice(0,110).match(/^(.{25,}[,;–—])\s/);if(m2)a=m2[1].replace(/[,;–—]$/,'')}return a.replace(/[.:]$/,'')}
+let JR = {list: null, cur: null, posts: {}, busy: false, force: 0};
+const jRender = () => { JR.force = 1; try { render(); } finally { JR.force = 0; } };
+const pFmt = (d, o) => new Intl.DateTimeFormat('fr-FR', Object.assign({timeZone: 'Europe/Paris'}, o)).format(d);
+const jHm = iso => pFmt(new Date(iso), {hour: '2-digit', minute: '2-digit'});
+const jDayHm = iso => pFmt(new Date(iso), {day: '2-digit', month: '2-digit'}) + ' ' + jHm(iso);
+async function jLoadList() { const r = await sb.from('journal').select('*').order('edition_at', {ascending: false}).limit(30); JR.list = r.error ? [] : r.data; return r.error; }
+async function jLoadPosts(J) {
+  const T = new Date(J.edition_at), t1 = new Date(T - 28 * 3600e3);
+  const r = await sb.from('posts').select('*').eq('hidden', false).gt('shown_at', t1.toISOString()).lte('shown_at', T.toISOString()).order('shown_at');
+  JR.posts = {}; (r.data || []).forEach(p => JR.posts[p.id] = p);
+  const miss = (J.items || []).map(i => i.id).filter(id => !JR.posts[id]);
+  if (miss.length) { const r2 = await sb.from('posts').select('*').in('id', miss); (r2.data || []).forEach(p => JR.posts[p.id] = p); }
+}
+const jUne = p => !!(meta[p.id] || (p.repost_of && meta[p.repost_of]));
+const jKey = p => jUne(p) || tvKeys.has(p.id) || /^G10/.test(p.author_role || '');
+function jEng(p) { const s = scores[p.id] || {}; return (p.sim_likes || 0) + (p.sim_dislikes || 0) + (p.sim_comments || 0) + (p.sim_shares || 0) + (s.likes || 0) + (s.dislikes || 0); }
+function jAuto(T) { // proposition automatique : tout ce qui est publié dans les 4 h, puis les publications clés des 24 h d'avant (20 au plus)
+  const all = Object.values(JR.posts).filter(p => new Date(p.shown_at) <= T).sort((a, b) => new Date(a.shown_at) - new Date(b.shown_at));
+  const w0 = T - 4 * 3600e3; const rec = all.filter(p => new Date(p.shown_at) > w0); const bef = all.filter(p => new Date(p.shown_at) <= w0);
+  let ear = bef.filter(jKey); if (!ear.length) ear = bef;
+  if (ear.length > 20) ear = ear.slice().sort((a, b) => (jUne(b) - jUne(a)) || (jEng(b) - jEng(a))).slice(0, 20).sort((a, b) => new Date(a.shown_at) - new Date(b.shown_at));
+  const heads = rec.slice().sort((a, b) => (jUne(b) - jUne(a)) || (jKey(b) - jKey(a))).slice(0, 5).map(p => p.id);
+  return [...rec.map(p => ({id: p.id, part: 'r', une: jUne(p), head: heads.includes(p.id)})), ...ear.map(p => ({id: p.id, part: 'e', une: jUne(p)}))];
+}
+async function jSave(msg) { const J = JR.cur; J.heads = J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id);
+  const r = await sb.from('journal').update({items: J.items, heads: J.heads, notes: J.notes || null, updated_at: new Date().toISOString()}).eq('id', J.id);
+  if (msg) msg.textContent = r.error ? 'Échec de l\'enregistrement : ' + errTxt(r.error) : 'Enregistré ' + jHm(new Date().toISOString()); }
+function jDur(p, it) { if (it.dur) return it.dur; if (p.media_kind === 'video') return 20; const n = Math.min(420, (p.body || '').length) + (p.sim_comment_list || []).slice(0, 2).reduce((a, x) => a + Math.min(120, (x.t || '').length), 0);
+  const d = 4.5 + n * .065; return Math.round(Math.max(it.part === 'r' ? 9 : 8, Math.min(it.part === 'r' ? (jKey(p) || it.une ? 22 : 16) : 13, d))); }
+async function renderJournal(f) {
+  if (!JR.list) await jLoadList();
+  const bx = el('div', 'card box jr'); bx.append(el('h2', '', '📰 Journal TV des PC sans internet'));
+  bx.append(el('p', 'hint', 'Le conducteur est préparé avec Claude, puis ajusté ici. « Télécharger pour le PC TV » produit le fichier à copier sur la clé : le PC sans internet ne fait que le lire, en boucle.'));
+  const top = el('div', 'jrtop'); const sel = el('select');
+  (JR.list || []).forEach(j => { const o = el('option', '', 'Journal du ' + pFmt(new Date(j.edition_at), {weekday: 'long', day: 'numeric', month: 'long'}) + ' · ' + jHm(j.edition_at)); o.value = j.id; sel.append(o); });
+  if (!JR.cur && JR.list && JR.list.length) { const nx = JR.list.slice().reverse().find(j => new Date(j.edition_at) > Date.now() - 4 * 3600e3); JR.cur = nx || JR.list[0]; }
+  if (JR.cur) sel.value = JR.cur.id;
+  sel.onchange = async () => { JR.cur = JR.list.find(j => String(j.id) === sel.value); await jLoadPosts(JR.cur); jRender(); };
+  const nw = el('input'); nw.type = 'datetime-local'; nw.title = 'Heure de l\'édition (heure de Paris)';
+  { const d = new Date(Date.now() + 3600e3); const s = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit'}).format(d); nw.value = s.replace(' ', 'T') + ':00'; }
+  const nb = el('button', 'btn ghost sm', '+ Nouveau journal');
+  nb.onclick = async () => { const iso = parisToISO(nw.value); const J = {edition_at: iso, items: [], heads: []}; JR.cur = J; await jLoadPosts(J); J.items = jAuto(new Date(iso));
+    const r = await sb.from('journal').upsert({edition_at: iso, items: J.items, heads: J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id)}, {onConflict: 'edition_at'}).select().single();
+    if (r.error) { alertMsg.textContent = 'Échec : ' + errTxt(r.error); return; } await jLoadList(); JR.cur = r.data; await jLoadPosts(JR.cur); jRender(); };
+  top.append(sel, el('span', 'sp'), nw, nb); bx.append(top);
+  const alertMsg = el('p', 'hint'); bx.append(alertMsg);
+  if (!JR.cur) { bx.append(el('p', 'msg', 'Aucun journal pour l\'instant.')); f.append(bx); return; }
+  const J = JR.cur; if (!Object.keys(JR.posts).length) await jLoadPosts(J);
+  const msg = el('span', 'hint', 'Modifications enregistrées automatiquement');
+  const tot = J.items.reduce((a, it) => a + (JR.posts[it.id] ? jDur(JR.posts[it.id], it) : 0), 0) + 4 + 13 + 3.5 + 5;
+  const act = el('div', 'jract'); const pv = el('button', 'btn sm', '▶ Aperçu'); const dl = el('button', 'btn sm', '⬇ Télécharger pour le PC TV');
+  pv.onclick = () => jBuild(J, false, pv); dl.onclick = () => jBuild(J, true, dl);
+  act.append(pv, dl, el('span', 'sp'), el('b', '', 'Durée ≈ ' + Math.round(tot / 60) + ' min, en boucle'), msg); bx.append(act);
+  const sec = (t, part) => { bx.append(el('h3', 'jrsec', t)); const items = J.items.filter(i => i.part === part);
+    if (!items.length) bx.append(el('p', 'hint', 'Aucune publication.'));
+    items.forEach(it => { const p = JR.posts[it.id]; const row = el('div', 'jrrow' + (it.une ? ' u' : ''));
+      if (!p) { row.append(el('span', 'hint', 'Publication ' + it.id + ' introuvable ou masquée')); }
+      else { const pe = personas[p.persona_id] || {name: p.persona_id};
+        const h = el('div', 'jrh'); h.append(el('b', '', (part === 'r' ? jHm(p.shown_at) : jDayHm(p.shown_at)) + ' · ' + pe.name)); if (isFuture(p)) h.append(el('span', 'jrfut', 'programmée'));
+        const acc = el('input'); acc.value = it.acc || ''; acc.placeholder = jAcc(p.body); acc.title = 'Titre à l\'écran (vide = automatique)';
+        acc.onchange = () => { it.acc = acc.value.trim() || undefined; jSave(msg); };
+        const du = el('input'); du.type = 'number'; du.min = 5; du.max = 60; du.value = it.dur || ''; du.placeholder = jDur(p, {part, une: it.une}) + ' s'; du.title = 'Durée à l\'écran en secondes (vide = automatique)';
+        du.onchange = () => { it.dur = +du.value || undefined; jSave(msg).then(() => jRender()); };
+        const ck = (lab, k) => { const l = el('label', 'jrck'); const c = el('input'); c.type = 'checkbox'; c.checked = !!it[k]; c.onchange = () => { it[k] = c.checked; jSave(msg).then(() => jRender()); }; l.append(c, ' ' + lab); return l; };
+        h.append(ck('À LA UNE', 'une')); if (part === 'r') h.append(ck('Titres', 'head'));
+        const mv = d => () => { const a = J.items, i = a.indexOf(it), j = i + d; if (j < 0 || j >= a.length || a[j].part !== it.part) return; a.splice(i, 1); a.splice(j, 0, it); jSave(msg).then(() => jRender()); };
+        const up = el('button', 'btn ghost sm', '↑'); up.onclick = mv(-1); const dn = el('button', 'btn ghost sm', '↓'); dn.onclick = mv(1);
+        const rm = el('button', 'btn ghost sm', '✕'); rm.title = 'Retirer du journal'; rm.onclick = () => { J.items.splice(J.items.indexOf(it), 1); jSave(msg).then(() => jRender()); };
+        h.append(el('span', 'sp'), up, dn, rm); row.append(h);
+        const l2 = el('div', 'jrl2'); l2.append(acc, du); row.append(l2); }
+      bx.append(row); });
+    const add = el('select'); add.append(el('option', '', '+ Ajouter une publication…'));
+    const T = new Date(J.edition_at), w0 = T - 4 * 3600e3;
+    Object.values(JR.posts).filter(p => !J.items.some(i => i.id === p.id) && (part === 'r' ? new Date(p.shown_at) > w0 : new Date(p.shown_at) <= w0)).sort((a, b) => new Date(b.shown_at) - new Date(a.shown_at))
+      .forEach(p => { const o = el('option', '', jDayHm(p.shown_at) + ' · ' + (personas[p.persona_id] || {name: p.persona_id}).name + ' · ' + accroche(p.body).slice(0, 70)); o.value = p.id; add.append(o); });
+    add.onchange = () => { const id = +add.value; if (!id) return; const p = JR.posts[id]; const it = {id, part, une: jUne(p)}; const arr = J.items; let k = arr.length;
+      for (let i = 0; i < arr.length; i++) { const q = JR.posts[arr[i].id]; if (part === 'r' && arr[i].part === 'e') { k = i; break; } if (arr[i].part === part && q && new Date(q.shown_at) > new Date(p.shown_at)) { k = i; break; } }
+      arr.splice(k, 0, it); jSave(msg).then(() => jRender()); };
+    bx.append(add); };
+  sec('Dernières 4 h (' + jHm(new Date(new Date(J.edition_at) - 4 * 3600e3).toISOString()) + ' – ' + jHm(J.edition_at) + ')', 'r');
+  sec('Plus tôt · 24 h précédentes', 'e');
+  const nt = el('textarea'); nt.placeholder = 'Notes de l\'EXCON sur ce journal'; nt.value = J.notes || ''; nt.rows = 2; nt.onchange = () => { J.notes = nt.value; jSave(msg); }; bx.append(nt);
+  f.append(bx);
+}
+// Fabrication du fichier (images intégrées) à partir du conducteur
+async function jImg(blob, maxw, png) { const bm = await createImageBitmap(blob); const k = Math.min(1, maxw / bm.width); const c = document.createElement('canvas'); c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+  const g = c.getContext('2d'); if (!png) { g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); } g.drawImage(bm, 0, 0, c.width, c.height); return [c.toDataURL(png ? 'image/png' : 'image/jpeg', .8), bm.width / bm.height]; }
+const jB64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+async function jPoster(blob) { const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(blob);
+  try { await new Promise((ok, ko) => { v.onloadeddata = ok; v.onerror = ko; setTimeout(ko, 8000); }); v.currentTime = Math.min(1, (v.duration || 2) / 2); await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 3000); });
+    const c = document.createElement('canvas'); c.width = Math.min(1280, v.videoWidth); c.height = Math.round(v.videoHeight * c.width / v.videoWidth); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); return [c.toDataURL('image/jpeg', .8), v.videoWidth / v.videoHeight]; }
+  catch (e) { return [null, 16 / 9]; } finally { URL.revokeObjectURL(v.src); } }
+async function jFetch(path) { try { const r = await fetch(mediaUrl(path), {cache: 'no-store'}); return r.ok ? await r.blob() : null; } catch (e) { return null; } }
+async function jBuild(J, download, btn) {
+  if (JR.busy) return; JR.busy = true; const lab = btn.textContent; btn.textContent = 'Préparation…';
+  try {
+    const ids = J.items.map(i => i.id); const pp = J.items.map(i => JR.posts[i.id]).filter(Boolean);
+    const rpIds = pp.map(p => p.repost_of).filter(x => x && !JR.posts[x]); if (rpIds.length) { const r = await sb.from('posts').select('*').in('id', rpIds); (r.data || []).forEach(p => JR.posts[p.id] = p); }
+    const [cm, prc, sc2, tk] = await Promise.all([sb.from('comments').select('*').in('post_id', ids).eq('hidden', false).order('created_at'), sb.from('persona_reactions').select('post_id,value').in('post_id', ids), sb.from('post_scores').select('*').in('post_id', ids), sb.from('tv_ticker').select('txt,from_ts').order('from_ts', {ascending: false}).limit(8)]);
+    const S2 = {}; (sc2.data || []).forEach(s => S2[s.post_id] = s); const logos = {};
+    const logo = async pe => { if (!pe || !pe.logo) return null; if (!(pe.id in logos)) { const b = await jFetch(pe.logo); logos[pe.id] = b ? (await jImg(b, 160, true))[0] : null; } return logos[pe.id]; };
+    const media = async (p, recent) => { if (!p.image_path || p.media_kind === 'audio') return null; const b = await jFetch(p.image_path); if (!b) return null;
+      if (p.media_kind === 'video') { const [po, r] = await jPoster(b); if (recent && b.size < 8e6) return {k: 'v', src: await jB64(b), poster: po, r}; return po ? {k: 'i', src: po, r, vid: 1} : null; }
+      try { const [s, r] = await jImg(b, 1280); return {k: 'i', src: s, r}; } catch (e) { return null; } };
+    let n = 0; const card = async it => { const p = JR.posts[it.id]; if (!p) return null; btn.textContent = 'Images ' + (++n) + '/' + J.items.length + '…';
+      const pe = personas[p.persona_id] || {name: p.persona_id}; const recent = it.part === 'r';
+      const c1 = (cm.data || []).filter(c => c.post_id === p.id).map(c => ({n: (personas[c.persona_id] || {}).name || '', t: c.body})).slice(0, 2);
+      const c2 = (p.sim_comment_list || []).map(c => ({n: c.n || '', t: c.t || ''})).slice(0, Math.max(0, 2 - c1.length));
+      const pr = (prc.data || []).filter(x => x.post_id === p.id); const s = S2[p.id] || {};
+      const o = {id: p.id, who: pe.name, h: pe.handle || '', logo: await logo(pe), when: jDayHm(p.shown_at).replace(' ', ' · '), hm: jHm(p.shown_at), body: p.body || '', une: !!it.une, key: !!it.une || jKey(p),
+        m: await media(p, recent), cm: [...c1, ...c2],
+        n: {l: (s.likes || 0) + pr.filter(x => x.value === 1).length + (p.sim_likes || 0), d: (s.dislikes || 0) + pr.filter(x => x.value === -1).length + (p.sim_dislikes || 0), c: (p.sim_comments || 0) + (cm.data || []).filter(c => c.post_id === p.id).length, s: p.sim_shares || 0}};
+      if (it.dur) o.d = it.dur; if (it.acc) o.acc = it.acc;
+      if (p.repost_of && JR.posts[p.repost_of]) { const q = JR.posts[p.repost_of]; o.rp = {who: (personas[q.persona_id] || {name: q.persona_id}).name, body: q.body || ''}; if (!o.m) o.m = await media(q, recent); }
+      return o; };
+    const recent = [], earlier = []; for (const it of J.items) { const o = await card(it); if (o) (it.part === 'r' ? recent : earlier).push(o); }
+    const T = new Date(J.edition_at); const [H, M] = jHm(J.edition_at).split(':').map(Number);
+    const [lg] = await jImg(await (await fetch('icon-192.png')).blob(), 192, true), [qr] = await jImg(await (await fetch('qr.png')).blob(), 300, true);
+    const D = {ed: H + ' h' + (M >= 15 ? ' ' + String(M).padStart(2, '0') : ''), recent, earlier, heads: J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id), ticker: (tk.data || []).map(r => r.txt), gen: J.edition_at, logo: lg, qr,
+      day: pFmt(T, {weekday: 'long', day: 'numeric', month: 'long'})};
+    const tpl = await (await fetch('journal_tpl.html', {cache: 'no-store'})).text();
+    const html = tpl.replace('/*DATA*/null', JSON.stringify(D).replace(/<\//g, '<\\/'));
+    const url = URL.createObjectURL(new Blob([html], {type: 'text/html'}));
+    if (download) { const a = document.createElement('a'); a.href = url; a.download = 'TV-ACHILLE_JOURNAL_HORS-LIGNE_' + new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'}).format(T).replace(/[-:]/g, '').replace(' ', '-') + '.html'; document.body.append(a); a.click(); a.remove(); }
+    else window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 120000);
+  } catch (e) { alert('Échec de la préparation du journal : ' + e.message); }
+  finally { JR.busy = false; btn.textContent = lab; }
+}
+
 // Droits (EXCON) : codes, appareils, personnages autorisés par rôle
 async function renderDroits(f) {
   const bx = el('div', 'card box'); bx.append(el('h2', '', 'Droits de publication'));
