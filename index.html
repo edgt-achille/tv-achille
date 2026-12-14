@@ -322,6 +322,12 @@ body.tv main,body.tv main>section,body.tv #feed,.tvwrap{width:100%;max-width:non
 .jrh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}.jrck{font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;margin:0}.jrck input{width:auto;margin:0}.jr .jrtop select{flex:1 1 240px;width:auto}.jr .jrtop input{width:auto}.jrfut{font-size:11px;background:#fff3cd;border-radius:6px;padding:1px 6px}
 .jrl2{display:flex;gap:8px;margin-top:6px}.jrl2 input:first-child{flex:1;min-width:0}.jrl2 input[type=number]{width:80px}
 .jr select,.jr textarea{max-width:100%}.jr textarea{width:100%;margin-top:10px;box-sizing:border-box}
+.gsyn .glist{display:flex;flex-direction:column}.gsyn .gday{font-weight:700;text-transform:capitalize;color:#0a66c2;margin:8px 0 2px;font-size:13px}
+.gli{display:flex;gap:10px;align-items:baseline;border:0;border-top:1px solid var(--line);background:none;padding:6px 2px;text-align:left;font:inherit;font-size:14px;cursor:pointer;color:inherit;width:100%}
+.gli:hover{background:rgba(10,102,194,.06)}.gli b{flex:none;width:42px}.gli .gw{flex:none;max-width:38%;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gli .ga{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}.gli.k .gw{color:var(--bad)}
+@keyframes gfl{0%{box-shadow:0 0 0 4px rgba(255,212,0,.9)}100%{box-shadow:0 0 0 0 rgba(255,212,0,0)}}.gflash{animation:gfl 1.6s ease-out}
+.card[id^=np]{scroll-margin-top:70px}
 </style>
 </head>
 <body>
@@ -718,33 +724,26 @@ function render() {
     if (!list.length) { f.append(el('p', 'msg', 'Aucune publication programmée.')); return; }
     f.append(grille(list));
     let day = '';
-    list.forEach(p => { const d = fmtDay.format(new Date(p.shown_at)); if (d !== day) { day = d; f.append(el('p', 'day', d)); } f.append(card(p)); });
+    list.forEach(p => { const d = fmtDay.format(new Date(p.shown_at)); if (d !== day) { day = d; f.append(el('p', 'day', d)); } const c = card(p); c.id = 'np' + p.id; f.append(c); });
     return;
   }
   const list = posts.filter(p => role !== 'EXCON' || !isFuture(p)).sort((a, b) => (b.pinned - a.pinned) || (new Date(b.shown_at) - new Date(a.shown_at)));
   if (!list.length) { f.append(el('p', 'msg', 'Aucune publication pour le moment.')); return; }
   list.forEach(p => f.append(card(p)));
 }
-let gH = 24;
-function grille(list) { const bx = el('div', 'card box'); const hd = el('div', 'ghd'); hd.append(el('h2', '', 'Grille des écrans · ' + gH + ' prochaines heures'));
+let gH = 6;
+function grille(list) { const bx = el('div', 'card box gsyn'); const hd = el('div', 'ghd'); hd.append(el('h2', '', 'À venir · ' + gH + ' h'));
   [6, 24].forEach(n => { const b = el('button', 'btn sm' + (gH === n ? '' : ' ghost'), n + ' h'); b.onclick = () => { gH = n; render(); }; hd.append(b); }); bx.append(hd);
-  bx.append(el('p', 'hint', 'Ce qui passera sur les écrans TV des PC (lien #antenne). ⚡ = À LA UNE (inject MEL-MIL) ; les viralités restent du bruit de fond. Chaque heure pleine : le Journal (3 publications clés de l\'heure écoulée).'));
-  const now = Date.now(), end = now + gH * 3600e3; let lastDay = fmtDay.format(new Date(now)); const tb = el('table', 'grille'); const all = posts.filter(p => !p.hidden);
-  const isKey = p => isInj(meta[p.id]);
-  let h0 = new Date(now); h0.setMinutes(0, 0, 0); h0 = h0.getTime() + 3600e3;
-  const rows = list.filter(p => new Date(p.shown_at).getTime() <= end).map(p => ({t: new Date(p.shown_at).getTime(), p}));
-  for (let t = h0; t <= end; t += 3600e3) rows.push({t, j: true});
-  rows.sort((a, b) => a.t - b.t).forEach(r => { const dd = fmtDay.format(new Date(r.t)); if (dd !== lastDay) { lastDay = dd; const sep = el('tr', 'gday'); const td = el('td', '', dd); td.colSpan = 4; sep.append(td); tb.append(sep); } const tr = el('tr');
-    if (r.j) { const inH = all.filter(x => { const u = new Date(x.shown_at).getTime(); return u >= r.t - 3600e3 && u < r.t; }); const ks = inH.filter(isKey).concat(inH.filter(x => !isKey(x)).sort((a, b) => (b.sim_likes || 0) - (a.sim_likes || 0))).slice(0, 3);
-      if (!ks.length) return; tr.className = 'jh'; tr.append(el('td', 't', hhmm(new Date(r.t))), el('td', ''), el('td', '', '📰 Journal'), el('td', '', ks.map(x => (personas[x.persona_id] || {name: x.persona_id}).name + ' : ' + accroche(x.body)).join('  ·  '))); }
-    else { const pe = personas[r.p.persona_id] || {name: r.p.persona_id}; const th = el('td', 'gth');
-      if (r.p.image_path && r.p.media_kind === 'video') { const v = el('video'); v.muted = true; v.preload = 'metadata'; v.playsInline = true; v.src = mediaUrl0(r.p) + '#t=0.8'; th.append(v); th.append(el('span', 'gvid', '▶')); }
-      else if (r.p.image_path && r.p.media_kind !== 'audio') { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.src = mediaUrl0(r.p); th.append(im); }
-      else if (r.p.repost_of) th.append(el('span', 'gno', '↻ relais'));
-      else th.append(el('span', 'gno', r.p.media_kind === 'audio' ? '🎙' : 'texte'));
-      tr.append(el('td', 't', hhmm(new Date(r.t))), th, el('td', '', (isKey(r.p) ? '⚡ ' : '') + pe.name + (meta[r.p.id] ? ' · ' + meta[r.p.id] : '')), el('td', '', accroche(r.p.body))); }
-    tb.append(tr); });
-  const w = el('div', 'bilwrap'); w.append(tb); bx.append(w); return bx; }
+  const end = Date.now() + gH * 3600e3; const isKey = p => isInj(meta[p.id]); const rows = list.filter(p => new Date(p.shown_at).getTime() <= end);
+  bx.append(el('p', 'hint', rows.length + ' publication' + (rows.length > 1 ? 's' : '') + ' · ' + rows.filter(isKey).length + ' ⚡ À LA UNE · touchez une ligne pour voir le détail'));
+  let lastDay = fmtDay.format(new Date()); const ul = el('div', 'glist');
+  rows.forEach(p => { const dd = fmtDay.format(new Date(p.shown_at)); if (dd !== lastDay) { lastDay = dd; ul.append(el('div', 'gday', dd)); }
+    const pe = personas[p.persona_id] || {name: p.persona_id}; const li = el('button', 'gli' + (isKey(p) ? ' k' : ''));
+    li.append(el('b', '', hhmm(new Date(p.shown_at))), el('span', 'gw', (isKey(p) ? '⚡ ' : '') + pe.name), el('span', 'ga', (p.media_kind === 'video' ? '▶ ' : p.repost_of ? '↻ ' : '') + jAcc(p.body)));
+    li.onclick = () => { const c = document.getElementById('np' + p.id); if (c) { c.scrollIntoView({behavior: 'smooth', block: 'start'}); c.classList.remove('gflash'); void c.offsetWidth; c.classList.add('gflash'); } };
+    ul.append(li); });
+  if (!rows.length) ul.append(el('p', 'hint', 'Rien dans les ' + gH + ' prochaines heures.'));
+  bx.append(ul); return bx; }
 function setView(v, id) {
   view = v; mediaId = id || null;
   $('tfeed').className = 'btn sm' + (v === 'feed' ? '' : ' ghost'); $('tnext').className = 'btn sm' + (v === 'next' ? '' : ' ghost'); $('tbil').className = 'btn sm' + (v === 'bil' ? '' : ' ghost'); $('tdro').className = 'btn sm' + (v === 'dro' ? '' : ' ghost'); $('tjrn').className = 'btn sm' + (v === 'jr' ? '' : ' ghost');
@@ -805,7 +804,7 @@ function jAuto(T) { // proposition automatique : tout ce qui est publié dans le
   return [...rec.map(p => ({id: p.id, part: 'r', une: jUne(p), head: heads.includes(p.id)})), ...ear.map(p => ({id: p.id, part: 'e', une: jUne(p)}))];
 }
 async function jSave(msg) { const J = JR.cur; J.heads = J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id);
-  const r = await sb.from('journal').update({items: J.items, heads: J.heads, notes: J.notes || null, updated_at: new Date().toISOString()}).eq('id', J.id);
+  const r = await sb.from('journal').update({items: J.items, heads: J.heads, ind: J.ind || [], notes: J.notes || null, updated_at: new Date().toISOString()}).eq('id', J.id);
   if (msg) msg.textContent = r.error ? 'Échec de l\'enregistrement : ' + errTxt(r.error) : 'Enregistré ' + jHm(new Date().toISOString()); }
 function jDur(p, it) { if (it.dur) return it.dur; if (p.media_kind === 'video') return 20; const n = Math.min(420, (p.body || '').length) + (p.sim_comment_list || []).slice(0, 2).reduce((a, x) => a + Math.min(120, (x.t || '').length), 0);
   const d = 4.5 + n * .065; return Math.round(Math.max(it.part === 'r' ? 9 : 8, Math.min(it.part === 'r' ? (jKey(p) || it.une ? 22 : 16) : 13, d))); }
@@ -821,8 +820,8 @@ async function renderJournal(f) {
   const nw = el('input'); nw.type = 'datetime-local'; nw.title = 'Heure de l\'édition (heure de Paris)';
   { const d = new Date(Date.now() + 3600e3); const s = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit'}).format(d); nw.value = s.replace(' ', 'T') + ':00'; }
   const nb = el('button', 'btn ghost sm', '+ Nouveau journal');
-  nb.onclick = async () => { const iso = parisToISO(nw.value); const J = {edition_at: iso, items: [], heads: []}; JR.cur = J; await jLoadPosts(J); J.items = jAuto(new Date(iso));
-    const r = await sb.from('journal').upsert({edition_at: iso, items: J.items, heads: J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id)}, {onConflict: 'edition_at'}).select().single();
+  nb.onclick = async () => { const iso = parisToISO(nw.value); const J = {edition_at: iso, items: [], heads: [], ind: ((JR.list || [])[0] || {}).ind || []}; JR.cur = J; await jLoadPosts(J); J.items = jAuto(new Date(iso));
+    const r = await sb.from('journal').upsert({edition_at: iso, ind: J.ind, items: J.items, heads: J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id)}, {onConflict: 'edition_at'}).select().single();
     if (r.error) { alertMsg.textContent = 'Échec : ' + errTxt(r.error); return; } await jLoadList(); JR.cur = r.data; await jLoadPosts(JR.cur); jRender(); };
   top.append(sel, el('span', 'sp'), nw, nb); bx.append(top);
   const alertMsg = el('p', 'hint'); bx.append(alertMsg);
@@ -861,6 +860,10 @@ async function renderJournal(f) {
     bx.append(add); };
   sec('Dernières 4 h (' + jHm(new Date(new Date(J.edition_at) - 4 * 3600e3).toISOString()) + ' – ' + jHm(J.edition_at) + ')', 'r');
   sec('Plus tôt · 24 h précédentes', 'e');
+  bx.append(el('h3', 'jrsec', 'Indicateurs du bandeau latéral (6 au plus)'));
+  bx.append(el('p', 'hint', 'Une ligne par indicateur : pictogramme | libellé | valeur | précision. Exemple : 🔥 | Chauffage · MELITOPOL | Assuré | pression réduite le soir'));
+  const ki = el('textarea'); ki.rows = 6; ki.value = (J.ind || []).map(x => [x.i || '', x.l || '', x.v || '', x.d || ''].join(' | ')).join('\n');
+  ki.onchange = () => { J.ind = ki.value.split('\n').map(l => l.split('|').map(x => x.trim())).filter(a => a.join('')).slice(0, 6).map(([i, l, v, d]) => ({i, l, v, d})); jSave(msg); }; bx.append(ki);
   const nt = el('textarea'); nt.placeholder = 'Notes de l\'EXCON sur ce journal'; nt.value = J.notes || ''; nt.rows = 2; nt.onchange = () => { J.notes = nt.value; jSave(msg); }; bx.append(nt);
   f.append(bx);
 }
@@ -898,7 +901,7 @@ async function jBuild(J, download, btn) {
     const recent = [], earlier = []; for (const it of J.items) { const o = await card(it); if (o) (it.part === 'r' ? recent : earlier).push(o); }
     const T = new Date(J.edition_at); const [H, M] = jHm(J.edition_at).split(':').map(Number);
     const [lg] = await jImg(await (await fetch('icon-192.png')).blob(), 192, true), [qr] = await jImg(await (await fetch('qr.png')).blob(), 300, true);
-    const D = {ed: H + ' h' + (M >= 15 ? ' ' + String(M).padStart(2, '0') : ''), recent, earlier, heads: J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id), ticker: (tk.data || []).map(r => r.txt), gen: J.edition_at, logo: lg, qr,
+    const D = {ed: H + ' h' + (M >= 15 ? ' ' + String(M).padStart(2, '0') : ''), recent, earlier, heads: J.items.filter(i => i.head).sort((a, b) => (b.une ? 1 : 0) - (a.une ? 1 : 0)).map(i => i.id), ticker: (tk.data || []).map(r => r.txt), gen: J.edition_at, ind: J.ind || [], logo: lg, qr,
       day: pFmt(T, {weekday: 'long', day: 'numeric', month: 'long'})};
     const tpl = await (await fetch('journal_tpl.html', {cache: 'no-store'})).text();
     const html = tpl.replace('/*DATA*/null', JSON.stringify(D).replace(/<\//g, '<\\/'));
