@@ -795,11 +795,11 @@ async function jLoadPosts(J) {
 const jUne = p => !!(meta[p.id] || (p.repost_of && meta[p.repost_of]));
 const jKey = p => jUne(p) || tvKeys.has(p.id) || /^G10/.test(p.author_role || '');
 function jEng(p) { const s = scores[p.id] || {}; return (p.sim_likes || 0) + (p.sim_dislikes || 0) + (p.sim_comments || 0) + (p.sim_shares || 0) + (s.likes || 0) + (s.dislikes || 0); }
-function jAuto(T) { // proposition automatique : tout ce qui est publié dans les 4 h, puis les publications clés des 24 h d'avant (20 au plus)
+function jAuto(T) { // proposition automatique : tout ce qui est publié dans les 4 h, puis les publications clés des 8 h d'avant (8 au plus)
   const all = Object.values(JR.posts).filter(p => new Date(p.shown_at) <= T).sort((a, b) => new Date(a.shown_at) - new Date(b.shown_at));
-  const w0 = T - 4 * 3600e3; const rec = all.filter(p => new Date(p.shown_at) > w0); const bef = all.filter(p => new Date(p.shown_at) <= w0);
+  const w0 = T - 4 * 3600e3, w1 = T - 12 * 3600e3; const rec = all.filter(p => new Date(p.shown_at) > w0); const bef = all.filter(p => new Date(p.shown_at) <= w0 && new Date(p.shown_at) > w1);
   let ear = bef.filter(jKey); if (!ear.length) ear = bef;
-  if (ear.length > 20) ear = ear.slice().sort((a, b) => (jUne(b) - jUne(a)) || (jEng(b) - jEng(a))).slice(0, 20).sort((a, b) => new Date(a.shown_at) - new Date(b.shown_at));
+  if (ear.length > 8) ear = ear.slice().sort((a, b) => (jUne(b) - jUne(a)) || (jEng(b) - jEng(a))).slice(0, 8).sort((a, b) => new Date(a.shown_at) - new Date(b.shown_at));
   const heads = rec.slice().sort((a, b) => (jUne(b) - jUne(a)) || (jKey(b) - jKey(a))).slice(0, 5).map(p => p.id);
   return [...rec.map(p => ({id: p.id, part: 'r', une: jUne(p), head: heads.includes(p.id)})), ...ear.map(p => ({id: p.id, part: 'e', une: jUne(p)}))];
 }
