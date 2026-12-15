@@ -537,7 +537,7 @@ const VERIF = /^(Presse étrangère|Médias nationaux|Parole institutionnelle|Ma
 // Repère de camp, visible par l'EXCON seulement
 const camp = pe => { const r = pe.roles || []; return r.includes('G10 AZUR') ? 'AZUR' : r.includes('G10 BK') ? 'BK' : /à AZUR/.test(pe.kind || '') ? 'AZUR' : /à BK/.test(pe.kind || '') ? 'BK' : ''; };
 const campTag = pe => { const c = role === 'EXCON' ? camp(pe) : ''; if (!c) return null; const t = el('span', 'camp ' + c.toLowerCase(), c); t.title = 'Camp ' + c + ' (visible par l\'EXCON seulement)'; return t; };
-const nameLine = (nb, pe) => { if (VERIF.test(pe.kind || '')) { const v = el('span', 'verif', '✓'); v.title = 'Compte vérifié'; nb.append(' ', v); } const ct = campTag(pe); if (ct) nb.append(' ', ct); return nb; };
+const nameLine = (nb, pe, noCamp) => { if (VERIF.test(pe.kind || '')) { const v = el('span', 'verif', '✓'); v.title = 'Compte vérifié'; nb.append(' ', v); } const ct = noCamp ? null : campTag(pe); if (ct) nb.append(' ', ct); return nb; };
 const publicKind = k => /Médias|Presse/.test(k) ? 'Média' : /Maires/.test(k) ? 'Mairie' : /institutionnelle|officielle/.test(k) ? 'Institution' : /ONG/.test(k) ? 'Organisation' : /Églises/.test(k) ? 'Église' : /Civils/.test(k) ? 'Particulier' : /Forces/.test(k) ? 'Forces armées' : 'Communauté';
 const initials = n => n.replace(/[^\p{L} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 function plu(n, w) { return k(n) + ' ' + w + (n > 1 ? 's' : ''); }
@@ -564,9 +564,9 @@ function card(p) {
   const c = el('article', 'card post');
   if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
   const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
-  const who = el('div', 'who'); const nb = el('b', '', pe.name); if (role === 'EXCON' && authors[p.id] === 'EXCON') { const xt = el('span', 'camp excon', 'EXCON'); xt.title = 'Publication de l\'EXCON (visible par l\'EXCON seulement)'; nb.append(' ', xt); } who.append(nameLine(nb, pe), el('span', '', [pe.handle, ago(p.shown_at)].filter(Boolean).join(' · ')));
+  const who = el('div', 'who'); const nb = el('b', '', pe.name); const byEx = role === 'EXCON' && authors[p.id] === 'EXCON'; who.append(nameLine(nb, pe, byEx), el('span', '', [pe.handle, ago(p.shown_at)].filter(Boolean).join(' · ')));
   av.onclick = nb.onclick = () => openMedia(p.persona_id);
-  hd.append(av, who); c.append(hd);
+  if (byEx) { const xt = el('span', 'camp excon', 'EXCON'); xt.title = 'Publication de l\'EXCON (visible par l\'EXCON seulement)'; nb.append(' ', xt); } hd.append(av, who); c.append(hd);
   if (role) {
     const ex = el('div', 'ex');
     if (isFuture(p)) ex.append(el('span', 'tag', 'Programmée'));
