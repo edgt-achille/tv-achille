@@ -94,7 +94,7 @@ main{max-width:1040px;margin:0 auto;padding:12px 12px calc(env(safe-area-inset-b
 .acts.rxrow{gap:4px;padding:6px 8px 2px}.acts.rxrow button{min-height:44px;padding:0;border-radius:99px}.acts.rxrow .ic{font-size:24px;filter:none;opacity:.9}
 .acts.rxrow button.on{background:#e3eefb;box-shadow:inset 0 0 0 2px var(--acc)}.acts.rxrow button.on .ic{transform:scale(1.15)}
 @media(prefers-color-scheme:dark){.acts.rxrow button.on{background:#1d3550}}
-.camp{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;padding:1px 5px;border-radius:3px;vertical-align:middle;line-height:1.4}.camp.azur{background:#1f5fbf}.camp.bk{background:#c62828}
+.camp{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.04em;color:#fff;padding:1px 5px;border-radius:3px;vertical-align:middle;line-height:1.4}.camp.azur{background:#1f5fbf}.camp.bk{background:#c62828}.camp.excon{background:#222;box-shadow:inset 0 0 0 1px #f2c200;color:#f2c200}
 #lightbox{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;touch-action:pinch-zoom;cursor:zoom-out}
 #lightbox[hidden]{display:none}#lightbox img{max-width:100vw;max-height:100dvh;object-fit:contain}
 #lightbox .lbx{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
@@ -564,7 +564,7 @@ function card(p) {
   const c = el('article', 'card post');
   if (p.pinned) c.append(el('div', 'pin', 'Publication épinglée'));
   const hd = el('div', 'hd'); const av = el('div', 'av', pe.initials || pe.name.slice(0, 2)); av.style.background = pe.color || '#555'; logoAv(av, pe);
-  const who = el('div', 'who'); const nb = el('b', '', pe.name); who.append(nameLine(nb, pe), el('span', '', [pe.handle, ago(p.shown_at)].filter(Boolean).join(' · ')));
+  const who = el('div', 'who'); const nb = el('b', '', pe.name); if (role === 'EXCON' && authors[p.id] === 'EXCON') { const xt = el('span', 'camp excon', 'EXCON'); xt.title = 'Publication de l\'EXCON (visible par l\'EXCON seulement)'; nb.append(' ', xt); } who.append(nameLine(nb, pe), el('span', '', [pe.handle, ago(p.shown_at)].filter(Boolean).join(' · ')));
   av.onclick = nb.onclick = () => openMedia(p.persona_id);
   hd.append(av, who); c.append(hd);
   if (role) {
